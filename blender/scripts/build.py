@@ -40,9 +40,9 @@ VARIANTS = {
 }
 
 
-def reset(scheme="redwhite_sweep", weather="clean", ao=False):
+def reset(scheme="redwhite_sweep", weather="clean", ao=False, trailer="bare"):
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    return tex.materials(TEX, scheme, weather, ao)
+    return tex.materials(TEX, scheme, weather, ao, trailer)
 
 
 def make(name, lod, mats, coll=None):
@@ -309,6 +309,17 @@ def render():
         ground = studio(24)
         root, _ = make("pete362", 0, mats)
         shoot(root, os.path.join(out, folder, f"{scheme if folder == 'liveries' else weather}.png"), "front34", ground, (800, 600))
+    for paint in tex.TRAILER_SCHEMES if wanted("trailerpaint") else ():
+        for name in ("wilson53", "merritt53"):
+            mats = reset(ao=True, trailer=paint)
+            ground = studio(24)
+            root, _ = make(name, 0, mats)
+            shoot(root, os.path.join(out, "trailer_liveries", f"{name}_{paint}.png"), "front34", ground, (800, 600))
+    for co in tex.LETTERING if wanted("rigs") else ():
+        mats = reset(co, "clean", True, co)
+        ground = studio(48)
+        top = combo("pete362", "merritt53" if co == "co_kestrel" else "wilson53", mats)
+        shoot(top, os.path.join(out, "combinations", f"rig_{co}.png"), "front34", ground, (1800, 900))
     for name in ASSETS if wanted("lods") else ():
         for lod in range(1, 4):
             mats = reset(ao=True)

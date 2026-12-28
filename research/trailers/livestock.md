@@ -27,20 +27,20 @@ Both manufacturers' sites refused automated access, so this relies on dealer lis
 | Large opening in each bay | Bottom of the tier | Top of the tier, plus a second half way down in the belly |
 | Rear | Roll-up door left, swing door right | Double swing doors (assumed) |
 | Drop corner | Small gusset | Large diagonal gusset |
-| Nose | Large rounded corners, riveted strips | Chamfered corners, flat face with ribs |
+| Nose | Large rounded corners, riveted seam bands, tall storage box | Chamfered corners, flat face with ribs |
 | Trim | Bare aluminium | Gold header and corner posts |
-| Spare tyre | On the nose | None |
 | Horizontal stiffeners | Extra slim rails | Main rails only |
 
 **Assumptions, not taken from a reference:** the Merritt rear and side doors,
-roof crown and internal ramps. The Wilson's spare tyre and nose plate come from a scale model. Gold trim
+roof crown and internal ramps. Paint schemes are invented. The Wilson nose box is an option seen on one
+real unit; its height and width were read from a straight-on photo, its depth is an estimate. Gold trim
 was seen on two Merritt trailers (2007 and 2017) and may not be standard.
 
 ## Sources
 
 - https://www.auctiontime.com/listing/auction-results/262961419/2007-merritt-53-ft (2007 Merritt 53 ft, now the main Merritt reference)
 - https://mntrailers.com/portfolio-items/mnt-042-u-s-livestock-cattle-trailer-wilson-silverstar-406/ (photo of a detailed scale model, main Wilson reference for the opening pattern)
-- https://goldenwesttrailer.com/trailer/wilson-silverstar-408-cattle-liner/ (photos of a real Silverstar 408)
+- https://goldenwesttrailer.com/trailer/wilson-silverstar-408-cattle-liner/ (photos of a real Silverstar 408; PSDCL408-3 is the nose reference)
 - https://inventory.mheby.com/USED-Inventory-2016-Wilson-Trailer-Semi-Trailer-Silverstar-PSDCL-Seymour-IN-18616860
 - https://www.truckpaper.com/listings/for-sale/merritt/livestock-trailers-semi-trailers/16 (2017 50 ft unit, main Merritt reference)
 - https://www.auctiontime.com/listings/trailers/auction-results/list/category/16/semi-trailers-livestock-trailers/manufacturer/merritt

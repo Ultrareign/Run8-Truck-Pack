@@ -10,8 +10,8 @@ def wheel(name, x, y, lod, inner=False):
     s = 1 if y > 0 else -1
     c, hw, R = (x, y, TIRE_R), TIRE_W / 2, TIRE_R
     m = Mesh(name, c)
-    n = [28, 16, 12, 8][lod]
-    if lod >= 2:
+    n = [28, 24, 16, 8][lod]
+    if lod == 3:
         m.lathe([(0, -hw * 0.6), (R, -hw * 0.8), (R, hw * 0.8), (0.29, hw), (0, hw * 0.4)], c, n, s,
                 ["rubber", "tread", "rubber", "chrome"])
         return m
@@ -31,7 +31,12 @@ def wheel(name, x, y, lod, inner=False):
     m.lathe([(0.29, hw * 0.82), (0.278, hw * 0.98), (0.262, hw * 0.75), (0.245, hw * 0.3), (0.17, hw * 0.5),
              (0.125, hw * 0.78), (0.0, hw * 0.78)], c, n, s, "chrome")
     z = TIRE_R
-    m.cyl((x, y + s * hw * 0.75, z), (x, y + s * (hw * 0.75 + 0.09), z), 0.07, 12 if lod == 0 else 6, "chrome", r1=0.055)
+    m.cyl((x, y + s * hw * 0.75, z), (x, y + s * (hw * 0.75 + 0.09), z), 0.07, [12, 10, 6, 6][lod], "chrome", r1=0.055)
+    if lod == 1:  # hand holes only
+        for i in range(10):
+            a = (i + 0.5) * math.tau / 10
+            px, pz = x + 0.205 * math.cos(a), z + 0.205 * math.sin(a)
+            m.cyl((px, y + s * hw * 0.36, pz), (px, y + s * hw * 0.46, pz), 0.03, 4, "black")
     if lod == 0:
         for i in range(10):
             a = i * math.tau / 10
@@ -117,7 +122,7 @@ def marker(m, p, lod, sw="amber", facing="x"):
 
 
 def fuel_tank(m, x, s, lod, length, r, z, y):
-    n = [32, 14, 10, 8][lod]
+    n = [32, 24, 14, 8][lod]
     m.cyl((x - length / 2, s * y, z), (x + length / 2, s * y, z), r, n, "chrome")
     if lod == 0:
         for k in (-1, 1):  # domed heads and straps

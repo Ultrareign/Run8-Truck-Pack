@@ -51,7 +51,7 @@
   "warnings": []
  },
  "pete362_LOD1": {
-  "tris": 8828,
+  "tris": 13484,
   "size_m": [
    3.128,
    7.445,
@@ -99,12 +99,10 @@
   "wheels": 10,
   "backface_ratio": 0.0,
   "fails": [],
-  "warnings": [
-   "under the target range: 8828 < 12000"
-  ]
+  "warnings": []
  },
  "pete362_LOD2": {
-  "tris": 2174,
+  "tris": 5638,
   "size_m": [
    3.128,
    7.392,
@@ -151,9 +149,7 @@
   "wheels": 10,
   "backface_ratio": 0.0,
   "fails": [],
-  "warnings": [
-   "under the target range: 2174 < 4000"
-  ]
+  "warnings": []
  },
  "pete362_LOD3": {
   "tris": 942,
@@ -259,7 +255,7 @@
   ]
  },
  "pete362_daycab_LOD1": {
-  "tris": 8146,
+  "tris": 12150,
   "size_m": [
    3.128,
    6.733,
@@ -305,14 +301,12 @@
   },
   "lowest_z": -0.0,
   "wheels": 10,
-  "backface_ratio": 0.0,
+  "backface_ratio": 0.001,
   "fails": [],
-  "warnings": [
-   "under the target range: 8146 < 12000"
-  ]
+  "warnings": []
  },
  "pete362_daycab_LOD2": {
-  "tris": 2050,
+  "tris": 5422,
   "size_m": [
    3.128,
    6.68,
@@ -359,9 +353,7 @@
   "wheels": 10,
   "backface_ratio": 0.0,
   "fails": [],
-  "warnings": [
-   "under the target range: 2050 < 4000"
-  ]
+  "warnings": []
  },
  "pete362_daycab_LOD3": {
   "tris": 940,
@@ -465,7 +457,7 @@
   "warnings": []
  },
  "pete362_flattop_LOD1": {
-  "tris": 8678,
+  "tris": 13158,
   "size_m": [
    3.128,
    7.445,
@@ -513,12 +505,10 @@
   "wheels": 10,
   "backface_ratio": 0.0,
   "fails": [],
-  "warnings": [
-   "under the target range: 8678 < 12000"
-  ]
+  "warnings": []
  },
  "pete362_flattop_LOD2": {
-  "tris": 2106,
+  "tris": 5510,
   "size_m": [
    3.128,
    7.392,
@@ -565,9 +555,7 @@
   "wheels": 10,
   "backface_ratio": 0.0,
   "fails": [],
-  "warnings": [
-   "under the target range: 2106 < 4000"
-  ]
+  "warnings": []
  },
  "pete362_flattop_LOD3": {
   "tris": 916,
@@ -671,7 +659,7 @@
   "warnings": []
  },
  "pete362_long_LOD1": {
-  "tris": 8828,
+  "tris": 13484,
   "size_m": [
    3.128,
    7.851,
@@ -719,12 +707,10 @@
   "wheels": 10,
   "backface_ratio": 0.0,
   "fails": [],
-  "warnings": [
-   "under the target range: 8828 < 12000"
-  ]
+  "warnings": []
  },
  "pete362_long_LOD2": {
-  "tris": 2174,
+  "tris": 5638,
   "size_m": [
    3.128,
    7.798,
@@ -771,9 +757,7 @@
   "wheels": 10,
   "backface_ratio": 0.0,
   "fails": [],
-  "warnings": [
-   "under the target range: 2174 < 4000"
-  ]
+  "warnings": []
  },
  "pete362_long_LOD3": {
   "tris": 942,
@@ -879,7 +863,7 @@
   ]
  },
  "pete362_short_single_LOD1": {
-  "tris": 6566,
+  "tris": 9562,
   "size_m": [
    3.128,
    6.073,
@@ -928,11 +912,11 @@
   "backface_ratio": 0.0,
   "fails": [],
   "warnings": [
-   "under the target range: 6566 < 12000"
+   "under the target range: 9562 < 12000"
   ]
  },
  "pete362_short_single_LOD2": {
-  "tris": 1742,
+  "tris": 3890,
   "size_m": [
    3.128,
    6.02,
@@ -980,7 +964,7 @@
   "backface_ratio": 0.0,
   "fails": [],
   "warnings": [
-   "under the target range: 1742 < 4000"
+   "under the target range: 3890 < 4000"
   ]
  },
  "pete362_short_single_LOD3": {

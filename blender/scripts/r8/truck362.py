@@ -27,7 +27,7 @@ GRILLE = (0.82, 1.86, 0.78)   # bottom, top, width
 
 def cab_outline(lod):
     """Closed plan outline from back centre: left side, front, right side, back centre."""
-    nc = [5, 3, 1, 1][lod]
+    nc = [5, 4, 2, 1][lod]
     pts = []
 
     def arc(cx, cy, r, a0, a1):
@@ -204,11 +204,11 @@ def visor(m, outline, lod):
 
 def fairing(m, lod):
     """Raised aerodynamic roof cap over the sleeper."""
-    nx = [16, 7, 4, 3][lod]
+    nx = [16, 11, 6, 3][lod]
     x0, x1 = -1.0, CAB_BACK + 0.02
     verts = []
     # superellipse section: flat top, upright sides, soft shoulders
-    ns = [18, 10, 8, 4][lod]
+    ns = [18, 14, 10, 4][lod]
     ang = [math.pi - math.pi * j / ns for j in range(ns + 1)]
     section = [(math.copysign(abs(math.cos(a)) ** 0.42, math.cos(a)), abs(math.sin(a)) ** 0.5) for a in ang]
     section[0], section[-1] = (-1, 0), (1, 0)
@@ -237,13 +237,14 @@ def front_fascia(m, lod):
             m.box((fx + 0.03, y, gc), (0.05, fr, g1 - g0), "chrome", 0.012 if hi else 0)
         for z in (g0 + fr / 2, g1 - fr / 2):
             m.box((fx + 0.028, 0, z), (0.046, gw, fr), "chrome", 0.012 if hi else 0)
-    if hi:
+    if lod < 2:
         half = gw / 2 - 0.075
         for s in (-1, 1):
-            for i in range(24):
-                m.box((fx + 0.024, s * (0.03 + half / 2), g0 + 0.07 + i * (g1 - g0 - 0.14) / 23), (0.008, half, 0.009), "steel")
-            for i in range(8):
-                m.box((fx + 0.027, s * (0.055 + i * 0.041), gc), (0.006, 0.006, g1 - g0 - 0.1), "steel")
+            rows = 24 if hi else 12
+            for i in range(rows):
+                m.box((fx + 0.024, s * (0.03 + half / 2), g0 + 0.07 + i * (g1 - g0 - 0.14) / (rows - 1)), (0.008, half, 0.009), "steel")
+            for i in range(8 if hi else 4):
+                m.box((fx + 0.027, s * (0.055 + i * (0.041 if hi else 0.09)), gc), (0.006, 0.006, g1 - g0 - 0.1), "steel")
     # dark gap between cab floor and bumper
     m.box((fx - 0.05, 0, 0.84), (0.05, 2.1, 0.2), "black")
     if lod >= 2:
@@ -323,16 +324,16 @@ def doors_and_access(m, lod, day):
                 m.box((-2.25, y + s * 0.008, 2.56), (0.12, 0.02, 0.24), "chrome", c)            # bunk vent
                 for i in range(5):
                     P.marker(m, (-1.12 - i * 0.30, y, 1.385), lod, "amber", "y" if s > 0 else "-y")
-        if hi:
+        if lod < 2:
             for z in (1.62, 2.02, 2.62):  # exposed door hinges
-                m.cyl((-0.365, y + s * 0.012, z - 0.045), (-0.365, y + s * 0.012, z + 0.045), 0.014, 8, "chrome")
+                m.cyl((-0.365, y + s * 0.012, z - 0.045), (-0.365, y + s * 0.012, z + 0.045), 0.014, 8 if hi else 5, "chrome")
             if not day:
                 x0, x1, z0, z1 = BAGGAGE
                 r, pts = 0.07, []
                 for cx, cz, a0 in ((x1 - r, z1 - r, 0), (x0 + r, z1 - r, 90), (x0 + r, z0 + r, 180), (x1 - r, z0 + r, 270)):
                     pts += [(cx + r * math.cos(math.radians(a0 + k * 30)), y + s * 0.002, cz + r * math.sin(math.radians(a0 + k * 30)))
                             for k in range(4)]
-                m.tube(pts + [pts[0]], 0.010, 5, "black")
+                m.tube(pts + [pts[0]], 0.010, 5 if hi else 3, "black")
                 for x in (x0 + 0.2, x1 - 0.2):
                     m.box((x, y + s * 0.01, z0 + 0.06), (0.09, 0.025, 0.04), "chrome", c)
                 for i in range(7):
@@ -394,7 +395,7 @@ def interior(m, lod, day):
     for s in (-1, 1):
         m.box((-0.92, s * 0.70, 1.80), (0.48, 0.52, 0.15), "interior", c)
         m.box((-1.14, s * 0.70, 2.14), (0.13, 0.50, 0.68), "interior", c)
-        if hi:
+        if lod < 2:
             m.box((-1.16, s * 0.70, 2.55), (0.09, 0.28, 0.18), "interior", 0.04)          # headrest
             m.box((-0.92, s * 0.70, 1.48), (0.36, 0.36, 0.5), "frame", 0.02)
             m.box((-0.76, s * (HW - 0.05), 1.85), (0.62, 0.04, 0.42), "interior", 0.015)  # door trim
@@ -440,7 +441,7 @@ def chassis(m, lines, lod, wb, tandem, day):
     fw_x = rear_c + (0.25 if tandem else 0.3)
     P.frame_rails(m, -0.17, end, 0.90, lod)
     sx = back - 0.2
-    n = [20, 10, 6, 5][lod]
+    n = [20, 14, 8, 5][lod]
     tank_x, tank_z, tank_r = -2.52, 0.66, 0.31
     for s in (-1, 1):
         P.fuel_tank(m, tank_x, s, lod, 1.24, tank_r, tank_z, 0.89)

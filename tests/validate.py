@@ -123,18 +123,30 @@ def check(path, name, lod, cat):
     return r
 
 
+def reach(name, category):
+    """Measured on the exported LOD0, whose origin is the coupling point and whose front faces -Y.
+
+    Trailer: largest radius swept by anything ahead of the kingpin. Truck: distance from the
+    fifth wheel forward to the nearest thing above deck height (cab, stacks), hoses excluded."""
+    objs = [o for o in load(os.path.join(ROOT, "exports", "lods", f"{name}_LOD0.fbx")) if "air_lines" not in o.name]
+    pts = [o.matrix_world @ v.co for o in objs for v in o.data.vertices]
+    if category == "trailers":
+        return max(math.hypot(p.x, p.y) for p in pts if p.y < 0 and p.z > 1.0)
+    return min(-p.y for p in pts if p.y < -0.6 and p.z > 1.45)
+
+
 def clearances():
     """Planar swing checks about the coupling point, in metres."""
     out = {}
+    size = {n: reach(n, m["category"]) for n, m in META.items()}
+    print("CHECK reach", {k: round(v, 3) for k, v in size.items()})
     for tn, t in META.items():
         for rn, r in META.items():
             if t["category"] != "trucks" or r["category"] != "trailers":
                 continue
             ti, ri = t["info"], r["info"]
-            cab = ti["cab_back_x"] - 0.36 - ti["fifth_wheel_x"]          # stacks sit behind the cab
             frame = math.hypot(ti["fifth_wheel_x"] - ti["frame_end_x"], 1.25)
-            nose = max(math.hypot(ri["kingpin_x"], 1.295), -ri["kingpin_x"] + (0.32 if "wilson" in rn else 0.03))
-            out[f"{tn}+{rn}"] = {"nose_to_cab": round(cab - nose, 2),
+            out[f"{tn}+{rn}"] = {"nose_to_cab": round(size[tn] - size[rn], 2),
                                  "frame_to_neck": round(ri["kingpin_x"] - ri["neck_end_x"] - frame, 2),
                                  "coupling_gap": round(abs(ti["coupling_z"] - ri["coupling_z"]), 4)}
     return out

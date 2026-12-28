@@ -1,4 +1,5 @@
 """Procedural PBR textures written as PNG, and the Blender materials that use them."""
+import math
 import os
 import time
 import numpy as np
@@ -23,6 +24,16 @@ SCHEMES = {
     "co_windrow": ((0.86, 0.85, 0.80), (0.05, 0.22, 0.12), (0.72, 0.52, 0.12), "sweep"),
     "co_kestrel": ((0.05, 0.10, 0.24), (0.80, 0.82, 0.84), (0.78, 0.40, 0.06), "retro"),
     "co_ochre": ((0.70, 0.36, 0.06), (0.88, 0.84, 0.72), (0.25, 0.10, 0.04), "twotone"),
+}
+# trailer paint: nose, trim, lettering colour (None = maker's bare finish)
+TRAILER_SCHEMES = {
+    "bare": None,
+    "white": ((0.86, 0.86, 0.84), (0.86, 0.86, 0.84), None),
+    "red": ((0.55, 0.025, 0.03), (0.55, 0.025, 0.03), None),
+    "blue": ((0.04, 0.09, 0.27), (0.04, 0.09, 0.27), None),
+    "co_windrow": ((0.05, 0.22, 0.12), (0.05, 0.22, 0.12), (0.88, 0.85, 0.72)),
+    "co_kestrel": ((0.05, 0.10, 0.24), (0.78, 0.40, 0.06), (0.88, 0.89, 0.90)),
+    "co_ochre": ((0.70, 0.36, 0.06), (0.25, 0.10, 0.04), (0.97, 0.92, 0.78)),
 }
 LETTERING = {  # sleeper name, door lines, colour
     "co_windrow": ("WINDROW JUNCTION", ("WINDROW JCT", "CATTLE HAULERS", "UNIT 114"), (0.05, 0.22, 0.12)),
@@ -221,6 +232,7 @@ def cab_textures(out):
     extra = 0.7 * np.exp(-((np.hypot(x - T.ARCH_C[0], z - T.ARCH_C[1]) - T.ARCH_R) / 0.28) ** 2)
     extra = extra + np.clip((T.CAB_BACK + 0.9 - x) / 0.9, 0, 1) * np.clip((2.2 - z) / 1.2, 0, 1) * 0.35
     jobs = [(s, "clean") for s in SCHEMES] + [("redwhite_sweep", w) for w in WEATHER if w != "clean"]
+    jobs += [(s, "working") for s in LETTERING]
     for scheme, weather in jobs:
         rgb = lettering(paint(scheme, x, y, z), scheme, x, y, z) * (1 - seam * 0.65)[..., None]
         rough = np.full(x.shape, 0.24, np.float32)
@@ -232,20 +244,76 @@ def cab_textures(out):
 
 # ---------------- swatch atlas: u = material, v = height above ground ----------------
 def atlas_textures(out):
-    w, h, n = 512, 512, len(SWATCHES)
-    idx = np.arange(w) * n // w
-    col = lambda k: np.tile(np.array([np.atleast_1d(s[k]) for s in SWATCHES], np.float32)[idx][None], (h, 1, 1))
-    base, metal, rough, emit = col(1), col(2)[..., 0], col(3)[..., 0], col(4)
+    w, h = 512, 512
     z = np.tile(((np.arange(h) + 0.5) / h * ATLAS_H)[:, None], (1, w)).astype(np.float32)
-    save(os.path.join(out, "atlas_metal.png"), metal, "Non-Color")
-    save(os.path.join(out, "atlas_emit.png"), base * emit * 0.35)
-    for weather, a in WEATHER.items():
+    jobs = [("", None, wt) for wt in WEATHER] + [("trim_%s_" % k, v[1], "clean") for k, v in TRAILER_SCHEMES.items() if v]
+    for tag, trim, weather in jobs:
+        sw = [(q[0], trim, 0.0, 0.3, 0) if trim and q[0].startswith("trim_") else q for q in SWATCHES]
+        idx = np.arange(w) * len(sw) // w
+        col = lambda k: np.tile(np.array([np.atleast_1d(q[k]) for q in sw], np.float32)[idx][None], (h, 1, 1))
+        base, rough, a = col(1), col(3)[..., 0], WEATHER[weather]
         rgb, r = base * (0.96 + 0.08 * noise(h, w, 2, 3))[..., None], rough
-        met = metal
         if a:
             rgb, r = grime(rgb, r, a, z, 0.0, 23)
-        save(os.path.join(out, f"atlas_{weather}.png"), rgb)
-        save(os.path.join(out, f"atlas_{weather}_rough.png"), r, "Non-Color")
+        save(os.path.join(out, f"atlas_{tag}{weather}.png"), rgb)
+        save(os.path.join(out, f"atlas_{tag}{weather}_rough.png"), r, "Non-Color")
+        if weather == "clean":
+            save(os.path.join(out, f"atlas_{tag}metal.png"), col(2)[..., 0], "Non-Color")
+            if not tag:
+                save(os.path.join(out, "atlas_emit.png"), base * col(4) * 0.35)
+
+
+# ---------------- trailer nose: wrap (left 70 %) and lettering panel (right) ----------------
+def nose_textures(out, kind, w=2048, h=1024):
+    st = TR.STYLES[kind]
+    top = TR.ZTOP + st["crown"]
+    span = 2 * (TR.HW - st["nose_r"]) + 2 * (-TR.NOSE_X - st["nose_r"])
+    span += math.pi * st["nose_r"] if kind == "wilson" else 2 * math.sqrt(2) * st["nose_r"]
+    u = (np.arange(w) + 0.5) / w
+    v = (np.arange(h) + 0.5) / h
+    on_board = np.tile(u > (TR.NOSE_U + TR.BOARD_U[0]) / 2, (h, 1))
+    _, bw, z0, z1 = st["board"]
+    xx = np.tile((u - TR.BOARD_U[0]) / (TR.BOARD_U[1] - TR.BOARD_U[0]) * bw - bw / 2, (h, 1)).astype(np.float32)
+    zb = np.tile((z0 + v * (z1 - z0))[:, None], (1, w)).astype(np.float32)
+    zw = np.tile((TR.Z_FRONT + v * (top - TR.Z_FRONT))[:, None], (1, w)).astype(np.float32)
+    z = np.where(on_board, zb, zw)
+    s = np.tile(u / TR.NOSE_U * span, (h, 1)).astype(np.float32)
+    rivet = np.zeros((h, w), np.float32)
+    rows = (1.57, 1.93, 2.01, 2.20, 2.28, 2.74, 2.80, 3.60, 3.67, 3.82, 3.90) if kind == "wilson" else (1.40, 2.68, 2.76, 3.96)
+    for zr in rows:
+        rivet = np.maximum(rivet, np.clip((0.011 - np.hypot(np.mod(s, 0.07) - 0.035, zw - zr)) / 0.005, 0, 1))
+    rivet *= ~on_board
+    seam = band(zw - 2.77, 0.004) * ~on_board if kind == "wilson" else np.zeros_like(rivet)
+    save(os.path.join(out, f"nose_{kind}_normal.png"), normal_from_height(rivet * 1.4 - seam * 1.5, 1.0), "Non-Color")
+    tone = (0.80 if kind == "wilson" else 0.72) + 0.07 * (noise(h, w, 170, 51) - 0.5) + 0.02 * (noise(h, w, 3, 52) - 0.5)
+    bare = np.dstack([tone * 0.995, tone, tone * 1.012]).astype(np.float32) * (1 + 0.08 * rivet - 0.4 * seam)[..., None]
+    for scheme, spec in TRAILER_SCHEMES.items():
+        rgb, metal, rough = bare, np.full((h, w), 0.9, np.float32), np.full((h, w), 0.24 if kind == "wilson" else 0.34, np.float32)
+        if spec:
+            main, trim, text = spec
+            rgb = np.ones((h, w, 3), np.float32) * np.array(main, np.float32) * (1 - 0.35 * seam)[..., None]
+            metal, rough = np.zeros((h, w), np.float32), np.full((h, w), 0.26, np.float32)
+            if text:
+                name, door, _ = LETTERING[scheme]
+                words, lines = name.split(), []
+                if kind == "wilson":
+                    lines = [(words[0], 1.05, 0.20, 3.60), (words[1], 1.05, 0.17, 3.34), (door[1], 0.95, 0.09, 2.90)]
+                    for q in (2.62, 2.58):
+                        rgb = mix(rgb, trim if q > 2.6 and trim != main else text, band(z - q, 0.012) * on_board * (np.abs(xx) < 0.5))
+                else:
+                    lines = [(name, 1.36, 0.17, 3.44), (door[1], 0.90, 0.08, 3.27)]
+                for line, ww, hh, cz in lines:
+                    m = np.zeros((h, w), bool)
+                    c0 = int(np.argmax(on_board[0]))
+                    m[:, c0:] = text_mask(line, ww, hh, 0.0, cz, xx[:, c0:], zb[:, c0:])
+                    rgb[m] = text
+        for weather, a in WEATHER.items() if scheme == "bare" else (("clean", 0.0),):
+            c, r = rgb, rough
+            if a:
+                c, r = grime(c, r, a, z, 0.0, 61)
+            save(os.path.join(out, f"nose_{kind}_{scheme}_{weather}.png"), c)
+            save(os.path.join(out, f"nose_{kind}_{scheme}_{weather}_rough.png"), r, "Non-Color")
+        save(os.path.join(out, f"nose_{kind}_{scheme}_metal.png"), metal[:8, :8] if metal.std() == 0 else metal, "Non-Color")
 
 
 # ---------------- trailer aluminium: u = length, v = height ----------------
@@ -283,6 +351,7 @@ def generate(out):
     atlas_textures(out)
     for kind in ("wilson", "merritt"):
         alu_textures(out, kind)
+        nose_textures(out, kind)
 
 
 # ---------------- materials ----------------
@@ -320,14 +389,19 @@ def material(name, tex_dir, base=None, rough=None, metal=None, normal=None, emit
     return mat
 
 
-def materials(tex_dir, scheme="redwhite_sweep", weather="clean", ao=False):
+def materials(tex_dir, scheme="redwhite_sweep", weather="clean", ao=False, trailer="bare"):
+    """Trailer paint exists clean only; bare trailers have every weathering level."""
+    trim = "" if trailer == "bare" else f"trim_{trailer}_"
+    tw = weather if trailer == "bare" else "clean"
     out = {
-        "atlas": material("R8_atlas", tex_dir, f"atlas_{weather}.png", f"atlas_{weather}_rough.png", "atlas_metal.png", emit="atlas_emit.png", ao=ao),
+        "atlas": material("R8_atlas", tex_dir, f"atlas_{trim}{tw}.png", f"atlas_{trim}{tw}_rough.png", f"atlas_{trim}metal.png", emit="atlas_emit.png", ao=ao),
         "cab": material("R8_cab_paint", tex_dir, f"cab_{scheme}_{weather}.png", f"cab_{scheme}_{weather}_rough.png", normal="cab_normal.png", ao=ao),
         "glass": material("R8_glass", tex_dir, color=(0.02, 0.03, 0.035), r=0.04, alpha=0.5),
     }
     for kind, tag in (("wilson", "alu_w"), ("merritt", "alu_m")):
         a = f"alu_{kind}"
         out[tag] = material(f"R8_{kind}_alu", tex_dir, f"{a}_{weather}.png", f"{a}_{weather}_rough.png", f"{a}_metal.png", f"{a}_normal.png", ao=ao)
+        q = f"nose_{kind}_{trailer}"
+        out["nose_" + kind] = material(f"R8_{kind}_nose", tex_dir, f"{q}_{tw}.png", f"{q}_{tw}_rough.png", f"{q}_metal.png", f"nose_{kind}_normal.png", ao=ao)
         out["punch_" + kind] = material(f"R8_{kind}_punch", tex_dir, f"punch_{kind}_{weather}.png", f"{a}_{weather}_rough.png", f"{a}_metal.png", ao=ao)
     return out

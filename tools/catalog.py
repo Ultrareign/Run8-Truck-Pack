@@ -45,6 +45,10 @@ ASSETS = ("pete362", "wilson53", "merritt53")
 for a in ASSETS:
     sheet(a, [f"{a}/{v}.png" for v in VIEWS], 2)
 sheet("lods", [f"lods/{a}_LOD{i}.png" for a in ASSETS for i in (1, 2, 3)], 3)
+p = os.path.join(R, "trailer_liveries")
+if os.path.isdir(p):
+    names = ("bare", "white", "red", "blue", "co_windrow", "co_kestrel", "co_ochre")
+    sheet("trailer_liveries", [f"trailer_liveries/{a}_{n}.png" for n in names for a in ("wilson53", "merritt53")], 4)
 for d in ("liveries", "weathering"):
     p = os.path.join(R, d)
     if os.path.isdir(p):

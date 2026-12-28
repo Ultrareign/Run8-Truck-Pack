@@ -2,7 +2,7 @@
 
 Original American semi-truck and trailer models, generated with Blender Python and exported as FBX.
 
-**Status:** second version of the first milestone. Peterbilt 362 (sleeper and day cab), Wilson-style and
+**Status:** third version of the first milestone. Peterbilt 362 (sleeper and day cab), Wilson-style and
 Merritt-style livestock trailers.
 Not tested in Run 8; see [compatibility findings](research/run8-compatibility/findings.md).
 Progress and known gaps are in [PROGRESS.md](PROGRESS.md).
@@ -24,10 +24,14 @@ Progress and known gaps are in [PROGRESS.md](PROGRESS.md).
 Swap the colour and roughness images on the material; the geometry does not change.
 
 - Cab: `cab_<scheme>_<condition>.png` and `cab_<scheme>_<condition>_rough.png`
+- Trailer nose: `nose_<make>_<paint>_<condition>.png`, plus matching `_rough` and `nose_<make>_<paint>_metal.png`
+- Trailer trim: `atlas_trim_<paint>_clean.png`, plus `_rough` and `atlas_trim_<paint>_metal.png`
+- Trailer paints: `bare`, `white`, `red`, `blue`, `co_windrow`, `co_kestrel`, `co_ochre` (`bare` trim is the plain atlas)
 - Everything else: `atlas_<condition>.png`, `alu_<make>_<condition>.png`
 - Conditions: `clean`, `light`, `working`, `grime`, `aged`
 
-All conditions exist for `redwhite_sweep`. Other cab schemes exist as `clean` only.
+All conditions exist for `redwhite_sweep` and for bare trailers. Company cabs exist as `clean` and `working`;
+other cab schemes and painted trailers exist as `clean` only.
 
 ## Rebuilding
 
@@ -43,7 +47,7 @@ blender -b --factory-startup -P tests/performance.py
 blender -b --factory-startup -P tools/catalog.py
 ```
 
-Add `only=pete362` (or `wilson53`, `merritt53`, `combos`, `paint`, `lods`) to `render`, or an asset name
+Add `only=pete362` (or `wilson53`, `merritt53`, `combos`, `rigs`, `paint`, `trailerpaint`, `lods`) to `render`, or an asset name
 or `combos` to `export`, to do part of it.
 Truck options are the `wheelbase`, `tandem`, `roof` and `day` arguments of `truck362.build`.
 

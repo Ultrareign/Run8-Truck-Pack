@@ -5,14 +5,14 @@
   "forward": "-Y in Blender; FBX is Y-up",
   "origin": "ground, directly below the coupling point",
   "lods": {
-    "0": 44164,
-    "1": 5664,
-    "2": 1012,
-    "3": 528
+    "0": 44174,
+    "1": 11514,
+    "2": 4562,
+    "3": 598
   },
   "size_m": {
     "width": 2.755,
-    "length": 16.519,
+    "length": 16.572,
     "height": 4.106
   },
   "info": {
@@ -25,8 +25,8 @@
     ],
     "spread": false,
     "air_socket": [
-      0.03,
-      0,
+      0.05,
+      0.58,
       1.48
     ]
   }

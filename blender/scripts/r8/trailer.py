@@ -16,18 +16,21 @@ COUPLING_Z = 49 * IN
 NOSE_X = -0.60
 Z_FRONT, Z_BELLY, Z_REAR = 1.34, 0.56, 1.22
 UV_Z = 4.2
+NOSE_U, BOARD_U = 0.70, (0.72, 0.998)   # nose texture: wrap on the left, lettering panel on the right
+AIR_Y = {"wilson": 0.58, "merritt": 0.0}
+BIG = 0.24                     # height of the strip that holds the large slot
 LEG = 0.14                     # landing legs stand just behind the drop
 AIR_Z = 1.48                   # gladhand height on the nose
 
 # cols across a bay, small hole (w, h), large hole (w, h), all metres
 STYLES = {
-    "wilson": dict(tag="alu_w", bay=0.62, cols=2, row=0.165, small=(0.20, 0.085), large=(0.30, 0.13),
-                   large_top=False, nose_r=0.52, nose_seg=(8, 5, 2, 1), crown=0.05, trim="alu", post=0.045, gap=1.245,
+    "wilson": dict(kind="wilson", board=(0.345, 1.28, 1.70, 3.99), tag="alu_w", bay=0.62, cols=2, row=0.165, small=(0.20, 0.085), large=(0.30, 0.13),
+                   large_top=False, nose_r=0.52, nose_seg=(8, 5, 2, 1), crown=0.05, trim="trim_w", post=0.045, gap=1.245,
                    neck=-10 * FT, rear=-(L - 19 * FT), gusset=0.35, two_slots=False,
                    deck=dict(rails=(2.62,), tiers=((1.51, 2.57), (2.67, 3.83))),
                    belly=dict(rails=(1.44, 2.62), tiers=((0.78, 1.39), (1.49, 2.57), (2.67, 3.83)))),
-    "merritt": dict(tag="alu_m", bay=0.74, cols=3, row=0.165, small=(0.115, 0.115), large=(0.27, 0.15),
-                    large_top=True, nose_r=0.34, nose_seg=(1, 1, 1, 1), crown=0.10, trim="gold", post=0.05, gap=1.37,
+    "merritt": dict(kind="merritt", board=(0.062, 1.50, 3.18, 3.62), tag="alu_m", bay=0.74, cols=3, row=0.165, small=(0.115, 0.115), large=(0.27, 0.15),
+                    large_top=True, nose_r=0.34, nose_seg=(1, 1, 1, 1), crown=0.10, trim="trim_m", post=0.05, gap=1.37,
                     neck=-10.5 * FT, rear=-(L - 15 * FT), gusset=0.80, two_slots=True,
                     deck=dict(rails=(2.72,), tiers=((1.60, 2.67), (2.77, 3.83))),
                     belly=dict(rails=(2.42,), tiers=((0.95, 2.37), (2.47, 3.83)))),
@@ -51,7 +54,7 @@ def bays(xa, xb, st):
 
 def cells(x0, x1, z0, z1, st):
     """(cx, cz, half_w, half_h, hole_w, hole_h) tiling one bay of one tier."""
-    big = 0.24
+    big = BIG
     out = []
     zl = (z1 - big, z1) if st["large_top"] else (z0, z0 + big)
     zs = (z0, z1 - big) if st["large_top"] else (z0 + big, z1)
@@ -76,12 +79,27 @@ def all_cells(st):
                     yield from cells(x0, x1, z0, z1, st)
 
 
-def punched(m, st, n=8):
+def is_slot(cell, st):
+    return tuple(cell[4:6]) == tuple(st["large"])
+
+
+def small_hole_sheets(m, st, kind):
+    """LOD1: the small-hole areas between the real slots, as textured sheets."""
+    for xa, xb, zb, wall in segments(st):
+        for z0, z1 in wall["tiers"]:
+            mid = (z0 + z1) / 2
+            for a, b in ((z0, mid), (mid, z1)) if zb == Z_BELLY and st["two_slots"] else ((z0, z1),):
+                a, b = (a, b - BIG) if st["large_top"] else (a + BIG, b)
+                for s in (-1, 1):
+                    sheet(m, "punch_" + kind, s, xa, xb, a, b)
+
+
+def punched(m, st, n=8, slots_only=False):
     """Sheet metal with real openings on both sides (double-sided material)."""
     ang = [math.tau * (i + 0.5) / n for i in range(n)]
     for s in (-1, 1):
         verts, faces, uvs = [], [], []
-        for cx, cz, ax, az, hw, hh in all_cells(st):
+        for cx, cz, ax, az, hw, hh in (c for c in all_cells(st) if not slots_only or is_slot(c, st)):
             rx, rz = hw / 2, hh / 2
             inner = [(cx + math.copysign(rx - rz, math.cos(a)) + rz * math.cos(a), cz + rz * math.sin(a)) for a in ang]
             outer = []
@@ -126,35 +144,42 @@ def gussets(m, st, lod):
 
 
 def side_walls(m, st, kind, lod):
-    if lod == 0:
-        punched(m, st)
+    if lod < 2:
+        punched(m, st, slots_only=lod == 1)
+    if lod == 1:
+        small_hole_sheets(m, st, kind)
     c = 0.008 if lod == 0 else 0
     for s in (-1, 1):
         for xa, xb, zb, wall in segments(st):
             if lod >= 2:
                 sheet(m, "punch_" + kind, s, xa, xb, zb, ZTOP)
-                if st["trim"] != "alu":  # coloured trim identifies the make at distance
-                    m.box(((xa + xb) / 2, s * (HW + 0.01), ZTOP - 0.09), (abs(xb - xa), 0.03, 0.18), st["trim"])
+                mid, ln = (xa + xb) / 2, abs(xb - xa)
+                m.box((mid, s * (HW + 0.01), ZTOP - 0.09), (ln, 0.03, 0.18), st["trim"])
+                if lod == 2:
+                    for z, h in [(zb + 0.07, 0.14)] + [(q, 0.09) for q in wall["rails"]]:
+                        m.box((mid, s * (HW + 0.016), z), (ln, 0.032, h), "alu")
+                    for x0, _ in bays(xa, xb, st)[0 if zb == Z_BELLY or xa == NOSE_X else 1:]:
+                        m.box((x0, s * (HW + 0.012), (zb + ZTOP) / 2), (st["post"], 0.024, ZTOP - zb - 0.06), "alu")
+                    for i in range(int(ln / 1.2)):
+                        m.box((xa - (i + 0.5) * 1.2, s * (HW + 0.033), zb + 0.07), (0.6, 0.004, 0.05), "tape_r")
                 continue
             ts = wall["tiers"]
-            for z0, z1 in ts if lod else []:
-                sheet(m, "punch_" + kind, s, xa, xb, z0, z1)
             for z0, z1 in [(zb, ts[0][0]), (ts[-1][1], ZTOP)] + [(a[1], b[0]) for a, b in zip(ts, ts[1:])]:
                 sheet(m, st["tag"], s, xa, xb, z0, z1)
             mid, ln = (xa + xb) / 2, abs(xb - xa)
-            if lod == 0:
+            if lod < 2:
                 bs = bays(xa, xb, st)
                 own = zb == Z_BELLY  # the belly section owns the posts at both drop joints
                 xs = [b[0] for b in bs[0 if own or xa == NOSE_X else 1:]] + ([xb] if own or xa == st["rear"] else [])
                 for x in xs:
-                    m.box((x, s * (HW + 0.014), (zb + ZTOP) / 2), (st["post"], 0.028, ZTOP - zb - 0.06), "alu", 0.008)
+                    m.box((x, s * (HW + 0.014), (zb + ZTOP) / 2), (st["post"], 0.028, ZTOP - zb - 0.06), "alu", c)
                 if kind == "wilson":  # extra slim horizontal stiffeners, a Silverstar cue
                     for z0, z1 in ts:
                         m.box((mid, s * (HW + 0.01), z0 + 0.24), (ln, 0.02, 0.022), "alu")
             for z, h, out in [(zb + 0.07, 0.14, 0.032)] + [(r, 0.09, 0.034) for r in wall["rails"]]:
                 m.box((mid, s * (HW + out / 2), z), (ln, out, h), "alu", c)
             m.box((mid, s * (HW + 0.016), ZTOP - 0.09), (ln, 0.036, 0.18), st["trim"], c)
-            step = 0.30 if lod == 0 else 0.60
+            step = 0.30
             for i in range(int(ln / step)):  # DOT conspicuity tape
                 m.box((xa - (i + 0.5) * step, s * (HW + 0.034), zb + 0.07), (step * 0.97, 0.004, 0.05),
                       "tape_r" if i % 2 else "tape_w")
@@ -180,33 +205,82 @@ def nose(m, st, kind, lod):
     s = [0.0]
     for a, b in zip(plan, plan[1:]):
         s.append(s[-1] + math.dist(a, b))
-    m.add(verts, faces, mat=st["tag"], uvs=[[(0.3 + s[i % k] / L, verts[i][2] / UV_Z) for i in f] for f in faces], closed=False)
+    span, top = s[-1], ZTOP + st["crown"]
+    m.add(verts, faces, mat="nose_" + kind, uvs=[[(NOSE_U * s[i % k] / span, (verts[i][2] - Z_FRONT) / (top - Z_FRONT)) for i in f] for f in faces], closed=False)
     m.add(verts[:k], [list(range(k))], "alu", closed=False)
     m.add(verts[-k:], [list(range(k))[::-1]], "alu", closed=False)
-    if lod >= 2:
-        if st["trim"] != "alu":
-            for sy in (-1, 1):
-                m.box((0.004, sy * (HW - r), (Z_FRONT + ZTOP) / 2), (0.04, 0.07, ZTOP - Z_FRONT - 0.12), st["trim"])
-        return
     c = 0.006 if lod == 0 else 0
     zc, h = (Z_FRONT + ZTOP) / 2, ZTOP - Z_FRONT - 0.12
     if kind == "wilson":
-        for a in (arc[1:-1] if lod == 0 else []):  # riveted vertical strips round the corner
-            for sy in (-1, 1):
-                x, y = -r + (r + 0.004) * math.cos(a), HW - r + (r + 0.004) * math.sin(a)
-                m.cyl((x, sy * y, zc - h / 2), (x, sy * y, zc + h / 2), 0.012, 5, "alu")
-        m.box((0.006, 0, 3.55), (0.012, 0.78, 0.22), "redpaint", c)
-        m.box((0.010, 0, 3.55), (0.012, 0.70, 0.15), "white")
+        wilson_nose(m, plan, lod, c)
     else:
-        for y in (-0.62, -0.31, 0.0, 0.31, 0.62):  # formed ribs on a flat face
-            m.box((0.012, y, zc), (0.03, 0.06, h), "alu", c)
-        for sy in (-1, 1):  # painted corner posts and header
-            m.box((0.004, sy * (HW - r), zc), (0.04, 0.07, h), "gold", c)
-            m.box((-r - 0.02, sy * (HW + 0.004), zc), (0.08, 0.04, h), "gold", c)
-        m.box((-0.03, 0, ZTOP - 0.03), (0.09, 2 * (HW - r), 0.09), "gold", c)
-    m.box((0.014, 0, AIR_Z), (0.03, 0.5, 0.12), "frame", c)  # gladhand panel
-    for y in (-0.7, -0.15, 0.0, 0.15, 0.7):
-        P.marker(m, (0.0, y, ZTOP - 0.15), lod, "amber", "x")
+        for sy in (-1, 1):  # painted corner posts
+            m.box((0.004, sy * (HW - r), zc), (0.04, 0.07, h), st["trim"], c)
+        if lod < 3:
+            for y in (-0.62, -0.31, 0.0, 0.31, 0.62):  # formed ribs on a flat face
+                m.box((0.012, y, zc), (0.03, 0.06, h), "alu", c)
+        if lod < 2:
+            for sy in (-1, 1):
+                m.box((-r - 0.02, sy * (HW + 0.004), zc), (0.08, 0.04, h), st["trim"], c)
+            m.box((-0.03, 0, ZTOP - 0.03), (0.09, 2 * (HW - r), 0.09), st["trim"], c)
+    board(m, st, lod)
+    if lod >= 2:
+        return
+    y0 = AIR_Y[kind]
+    if kind == "merritt":
+        m.box((0.014, y0, AIR_Z), (0.03, 0.5, 0.12), "frame", c)  # gladhand panel
+    else:
+        m.box((0.03, y0 - 0.16, AIR_Z), (0.05, 0.10, 0.10), "steel", 0.012 if lod == 0 else 0)
+        for dy, sw in ((0.0, "black"), (0.16, "redpaint")):
+            m.cyl((0.0, y0 + dy, AIR_Z), (0.055, y0 + dy, AIR_Z), 0.03, 10 if lod == 0 else 6, sw)
+    for y in (-0.72, 0.72) if kind == "wilson" else (-0.7, -0.15, 0.0, 0.15, 0.7):
+        P.marker(m, (0.0, y, ZTOP - 0.10), lod, "amber", "x")
+
+
+def board(m, st, lod):
+    """Flat lettering panel with its own strip of the nose texture."""
+    x, w, z0, z1 = st["board"]
+    v = [(x, -w / 2, z0), (x, w / 2, z0), (x, w / 2, z1), (x, -w / 2, z1)]
+    m.add(v, [[0, 1, 2, 3]], mat="nose_" + st["kind"], uvs=[[(BOARD_U[0], 0), (BOARD_U[1], 0), (BOARD_U[1], 1), (BOARD_U[0], 1)]], closed=False)
+    if st["kind"] == "merritt":  # the panel needs a body; the Wilson panel is the box lid
+        m.box((x - 0.016, 0, (z0 + z1) / 2), (0.028, w + 0.03, z1 - z0 + 0.03), "alu", 0.006 if lod == 0 else 0)
+
+
+def wilson_nose(m, plan, lod, c):
+    """Storage box, seam bands and skirt, proportions read from a straight-on photo."""
+    x, w, z0, z1 = STYLES["wilson"]["board"]
+    d = x - 0.004
+    m.box((d / 2, 0, (z0 + z1) / 2), (d, w + 0.05, z1 - z0 + 0.05), "alu", 0.012 if lod == 0 else 0)
+
+    def wrap(z, h, out, ylim):
+        """Strip that follows the nose from the side wall to |y| = ylim."""
+        for sy in (-1, 1):
+            row = [(px, py) for px, py in plan if py * sy > ylim] + [(0.0, sy * ylim)]
+            if sy < 0:
+                row = [(0.0, sy * ylim)] + row[:-1]
+            v = []
+            for px, py in row:
+                nx, ny = px + STYLES["wilson"]["nose_r"], abs(py) - (HW - STYLES["wilson"]["nose_r"])
+                q = math.hypot(max(nx, 0), max(ny, 0)) or 1
+                ox, oy = (max(nx, 0) / q * out, max(ny, 0) / q * out * sy) if ny > 0 else (out, 0)
+                v += [(px + ox, py + oy, z - h / 2), (px + ox, py + oy, z + h / 2)]
+            m.add(v, [[2 * i + 2, 2 * i, 2 * i + 1, 2 * i + 3] for i in range(len(row) - 1)], "alu" if h > 0.1 else "chrome", closed=False)
+    if lod < 3:
+        wrap(Z_FRONT + 0.105, 0.21, 0.012, 0.0)
+    if lod < 2:
+        for z in (1.97, 2.24, 3.635, 3.86):
+            wrap(z, 0.045, 0.010, w / 2 + 0.03)
+        for sy in (-1, 1):
+            m.box((d * 0.55, sy * (w / 2 + 0.045), (z0 + z1) / 2), (d * 0.75, 0.03, z1 - z0), "steel", c)   # tread-plate edge
+            m.tube([(d * 0.45, sy * (w / 2 + 0.085), z0 - 0.02), (d * 0.45, sy * (w / 2 + 0.085), z1 - 0.05)], 0.014, 6 if lod == 0 else 4, "chrome")
+        m.box((x + 0.012, 0, z0 + 0.63 * (z1 - z0)), (0.022, 0.28, 0.035), "chrome", c)
+    if lod == 0:
+        for sy in (-1, 1):
+            for z in (z0 + 0.18, z0 + 0.9, z1 - 0.3):
+                m.box((d * 0.45, sy * (w / 2 + 0.075), z), (0.07, 0.05, 0.05), "alu", 0.006)
+        for y in (-0.30, 0.0, 0.30):
+            m.box((0.05, y, z0 - 0.09), (0.10, 0.10, 0.05), "alu", 0.006)
+        m.cyl((0.06, -0.60, z0 - 0.07), (0.06, -0.36, z0 - 0.07), 0.035, 10, "black")
 
 
 def roof(m, st, lod):
@@ -217,8 +291,8 @@ def roof(m, st, lod):
     uvs = [[((-verts[i][0]) / L * 0.99 + 0.004, 0.975 + 0.02 * (verts[i][1] + HW) / (2 * HW)) for i in f] for f in faces]
     m.add(verts, faces, mat=st["tag"], uvs=uvs, closed=False)
     if lod == 0:
-        for i in range(24):
-            m.box((NOSE_X - 0.1 - i * (L - 0.9) / 23, 0, ZTOP + h), (0.05, 2 * HW - 0.95, 0.012), "alu")
+        for i in range(24 if st["kind"] == "wilson" else 20):
+            m.box((NOSE_X - 0.1 - i * (L - 0.9) / (23 if st["kind"] == "wilson" else 19), 0, ZTOP + h), (0.05, 2 * HW - 0.95, 0.012), "alu")
 
 
 def decks(m, st, lod):
@@ -338,19 +412,6 @@ def underbody(m, gear, st, lod, spread):
     return axles
 
 
-def spare_tire(m, lod):
-    """Wilson photo shows the spare carried flat against the nose."""
-    if lod > 1:
-        return
-    cx, cz, R, n = 0.17, 2.15, P.TIRE_R, 24 if lod == 0 else 12
-    prof = [(0.28, -0.11), (0.37, -0.145), (0.47, -0.135), (R, -0.1), (R, 0.1), (0.47, 0.135), (0.37, 0.145), (0.28, 0.11)]
-    for (r0, a0), (r1, a1) in zip(prof, prof[1:]):
-        v = [(cx + a, r * math.cos(i * math.tau / n), cz + r * math.sin(i * math.tau / n)) for r, a in ((r0, a0), (r1, a1)) for i in range(n)]
-        m.add(v, [[n + i, i, (i + 1) % n, n + (i + 1) % n][::-1] for i in range(n)], "rubber", closed=False)
-    m.cyl((cx - 0.17, 0, cz), (cx + 0.05, 0, cz), 0.28, n, "chrome")
-    m.cyl((cx + 0.05, 0, cz), (cx + 0.12, 0, cz), 0.075, 10, "steel")
-
-
 def build(kind="wilson", lod=0, spread=None):
     st = STYLES[kind]
     spread = kind == "merritt" if spread is None else spread
@@ -362,16 +423,14 @@ def build(kind="wilson", lod=0, spread=None):
     roof(body, st, lod)
     decks(body, st, lod)
     gussets(body, st, lod)
-    if kind == "wilson" and lod == 0:
+    if kind == "wilson" and lod < 2:
         side_ladders(body, st)
     rear_end(body, door, st, kind, lod)
     side_door(body, st, kind, lod)
     axles = underbody(body, gear, st, lod, spread)
-    if kind == "wilson":
-        spare_tire(body, lod)
     wheels = []
     for i, x in enumerate(axles):
         P.axle_set(wheels, f"axle{i + 1}", x, lod, True, 1.15)
     info = {"kingpin_x": KINGPIN_X, "coupling_z": COUPLING_Z, "neck_end_x": st["neck"], "axles_x": axles, "spread": spread,
-            "air_socket": [0.03, 0, AIR_Z]}
+            "air_socket": [0.05, AIR_Y[kind], AIR_Z]}
     return [body, door, gear] + wheels, info
