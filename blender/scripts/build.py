@@ -14,7 +14,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 from mathutils.bvhtree import BVHTree  # noqa: E402
-from r8 import geo, tex, truck359, truck362, trailer  # noqa: E402
+from r8 import geo, tex, truck359, truck362, truck379, trailer  # noqa: E402
 
 TEX = os.path.join(ROOT, "textures", "materials")
 ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
@@ -25,16 +25,20 @@ def wanted(key):
     return ONLY is None or key in ONLY
 
 
-COMBOS = (("pete362", "wilson53"), ("pete362", "merritt53"), ("pete359", "wilson53"), ("pete359_exhd", "merritt53"))
+COMBOS = (("pete362", "wilson53"), ("pete362", "merritt53"), ("pete359", "wilson53"), ("pete359_exhd", "merritt53"),
+          ("pete379", "merritt53"), ("pete379_short", "wilson53"))
 ASSETS = {
     "pete362": ("trucks", lambda lod: truck362.build(lod)),
     "pete359": ("trucks", lambda lod: truck359.build(lod)),
+    "pete379": ("trucks", lambda lod: truck379.build(lod)),
     "wilson53": ("trailers", lambda lod: trailer.build("wilson", lod)),
     "merritt53": ("trailers", lambda lod: trailer.build("merritt", lod)),
 }
 VARIANTS = {
     "pete359_exhd": ("trucks", lambda lod: truck359.build(lod, "exhd")),
     "pete359_daycab": ("trucks", lambda lod: truck359.build(lod, "daycab")),
+    "pete379_short": ("trucks", lambda lod: truck379.build(lod, "short")),
+    "pete379_daycab": ("trucks", lambda lod: truck379.build(lod, "daycab")),
     "pete362_flattop": ("trucks", lambda lod: truck362.build(lod, roof="flat")),
     "pete362_long": ("trucks", lambda lod: truck362.build(lod, wheelbase="long")),
     "pete362_short_single": ("trucks", lambda lod: truck362.build(lod, wheelbase="short", tandem=False, day=True)),
@@ -247,7 +251,7 @@ def shoot(root, path, view, ground, res=(1400, 900)):
 
 def preview():
     out = os.path.join(ROOT, "renders", "preview")
-    for name in filter(wanted, (*ASSETS, "pete362_daycab", "pete359_exhd", "pete359_daycab")):
+    for name in filter(wanted, (*ASSETS, "pete362_daycab", "pete359_exhd", "pete359_daycab", "pete379_short", "pete379_daycab")):
         mats = reset(ao=True)
         ground = studio(32)
         root, _ = make(name, 0, mats)
@@ -308,11 +312,11 @@ def render():
         for view in ("front34", "left"):
             shoot(top, os.path.join(out, "combinations", f"{trk}_{trl}_{view}.png"), view, ground, (1800, 900))
     jobs = [("liveries", s, "clean") for s in tex.SCHEMES] + [("weathering", "redwhite_sweep", w) for w in tex.WEATHER]
-    for folder, scheme, weather in jobs if wanted("paint359") else ():
+    for num, folder, scheme, weather in [(n, *j) for n in ("359", "379") if wanted("paint" + n) for j in jobs]:
         mats = reset(scheme, weather, True)
         ground = studio(24)
-        root, _ = make("pete359", 0, mats)
-        shoot(root, os.path.join(out, folder + "_359", f"{scheme if folder == 'liveries' else weather}.png"), "front34", ground, (800, 600))
+        root, _ = make("pete" + num, 0, mats)
+        shoot(root, os.path.join(out, f"{folder}_{num}", f"{scheme if folder == 'liveries' else weather}.png"), "front34", ground, (800, 600))
     for folder, scheme, weather in jobs if wanted("paint") else ():
         mats = reset(scheme, weather, True)
         ground = studio(24)
@@ -340,6 +344,10 @@ def render():
 for step in ("textures", "preview", "export", "render"):
     if step in ARGS:
         if step == "textures":
-            tex.cab359_textures(TEX) if ONLY == ["cab359"] else tex.generate(TEX)
+            for module, key in tex.CONVENTIONAL if ONLY else ():
+                if key in ONLY:
+                    tex.conventional_textures(TEX, module, key)
+            if not ONLY:
+                tex.generate(TEX)
         else:
             globals()[step]()

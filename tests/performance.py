@@ -15,7 +15,8 @@ RANGES = (40, 120, 300)   # metres: LOD0 | LOD1 | LOD2 | LOD3
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
 colls, stats = {}, {}
-for name in ("pete362", "wilson53", "merritt53"):
+TRUCKS = ("pete362", "pete359", "pete379")
+for name in (*TRUCKS, "wilson53", "merritt53"):
     for lod in range(4):
         before = set(bpy.data.objects)
         bpy.ops.import_scene.fbx(filepath=os.path.join(ROOT, "exports", "lods", f"{name}_LOD{lod}.fbx"))
@@ -48,7 +49,7 @@ report, placed = {"texture_MB_uncompressed": round(sum(tex.values()) / 1e6)}, 0
 for count in (10, 25, 50, 100):
     while placed < count:
         y = placed * 26.0
-        for n in ("pete362", ("wilson53", "merritt53")[placed % 2]):
+        for n in (TRUCKS[placed % 3], ("wilson53", "merritt53")[placed % 2]):
             d = (Vector((0, y, 0)) - cam.location).length
             lod = sum(d > r for r in RANGES)
             e = bpy.data.objects.new(f"{n}_{placed}", None)

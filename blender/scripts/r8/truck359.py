@@ -25,23 +25,28 @@ DOOR, DOOR_Z = (0.31, 1.14), (1.22, 2.64)
 HOOD_C, HOOD_Z = 1.30, 2.02            # hood rear edge, top at the cowl
 STACK_TOP = 3.7338                     # museum measurement of overall height
 C_MIN, C_MAX, V_LO, V_HI = -1.72, 3.30, 0.35, 2.90   # extent of the paint texture
+WHEEL_C = 119 * IN - AXLE              # steer wheel in paint coordinates, for road spray
+WEDGE_TOP = 2.66                       # top of the slanted sleeper panel in the sweep scheme
+NAME = (-0.46, 2.58, 0.60, 0.11)       # company name on the sleeper: c, z, width, height
+RIVETS = ((1.80, 1.30, 3.0), (1.17, -1.7, 1.2), (2.02, -0.05, 1.25), (2.655, -1.7, 1.2))   # rows: z, from c, to c
 
 
-def paint_uv(c, y_side, z):
+def paint_uv(c, y_side, z, v_hi=V_HI):
     u = (C_MAX - c) if y_side > 0 else (c - C_MIN)
-    v = min(max((z - V_LO) / (V_HI - V_LO), 0.003), 0.997)
+    v = min(max((z - V_LO) / (v_hi - V_LO), 0.003), 0.997)
     return (min(max(u / (C_MAX - C_MIN), 0.001), 0.999), v / 2 + (0.5 if y_side > 0 else 0))
 
 
 class Body(Mesh):
     """Mesh with a painted-skin helper; xb is the back of the cab."""
 
-    def __init__(self, name, xb):
+    def __init__(self, name, xb, paint="cab359", v_hi=V_HI):
         super().__init__(name)
-        self.xb = xb
+        self.xb, self.paint, self.v_hi = xb, paint, v_hi
 
-    def skin(self, quads, ref, mat="cab359"):
+    def skin(self, quads, ref, mat=None):
         """Painted faces turned away from ref(centre), a point inside the body."""
+        mat = mat or self.paint
         verts, faces, uvs = [], [], []
         for q in quads:
             n = len(q)
@@ -57,8 +62,8 @@ class Body(Mesh):
                 q = q[::-1]
             faces.append(list(range(len(verts), len(verts) + n)))
             verts += q
-            if mat == "cab359":
-                uvs.append([paint_uv(p[0] - self.xb, c[1], p[2]) for p in q])
+            if mat == self.paint:
+                uvs.append([paint_uv(p[0] - self.xb, c[1], p[2], self.v_hi) for p in q])
             else:
                 uvs.append([(2.5 / 17, 0.2)] * n)
         if faces:
@@ -71,7 +76,7 @@ def grid(rings, close=False):
 
 
 # ---------------- cab ----------------
-def cab_half(lod):
+def cab_half(lod, wy=0.70):
     """Half outline (c, y) from the back centre, along the side, to the windshield centre."""
     n = [4, 3, 2, 1][lod]
     pts = [(0.0, 0.0), (0.0, 0.45)]
@@ -79,7 +84,7 @@ def cab_half(lod):
     side = [0.20, 0.31, 0.42, 0.57, 0.72, 0.87, 1.02, 1.14] if lod < 2 else [0.42, 1.02]
     pts += [(c, 0.92 - 0.085 * c) for c in side]
     pts += [(1.19 + 0.06 * math.sin(a), 0.758 + 0.06 * math.cos(a)) for a in [i / n * 1.2 for i in range(n + 1)]]
-    return pts + [(1.262, 0.70), (1.40, 0.05), (1.41, 0.0)]
+    return pts + [(1.262, wy), (1.40, 0.05), (1.41, 0.0)]
 
 
 def cab_pt(xb, c, y, z, inset=0.0):
@@ -90,8 +95,8 @@ def cab_pt(xb, c, y, z, inset=0.0):
     return (xb + 0.62 + (c - 0.62) * k, y * k, z)
 
 
-def cab(m, xb, lod):
-    half = cab_half(lod)
+def cab(m, xb, lod, wy=0.70, WS=WS, flat_wipers=False):
+    half = cab_half(lod, wy)
     ring = half + [(c, -y) for c, y in reversed(half[1:-1])]
     zs = ([1.05, 1.22, 1.4, 1.6, 1.8, 1.98, 2.04, 2.10, 2.25, 2.42, 2.58, 2.64] if lod < 2 else [1.05, 1.98, 2.04, 2.10, 2.58, 2.64])
     k = [5, 4, 2, 1][lod]
@@ -104,7 +109,7 @@ def cab(m, xb, lod):
             a, b = ring[i], ring[(i + 1) % n]
             q = [cab_pt(xb, *a, z0, i0), cab_pt(xb, *b, z0, i0), cab_pt(xb, *b, z1, i1), cab_pt(xb, *a, z1, i1)]
             cm, ym, zm = (a[0] + b[0]) / 2, abs(a[1] + b[1]) / 2, (z0 + z1) / 2
-            front = cm > 1.26 and 0.05 < ym < 0.70 and WS[0] < zm < WS[1]
+            front = cm > 1.26 and 0.05 < ym < wy and WS[0] < zm < WS[1]
             side = 0.42 < cm < 1.02 and ym > 0.8 and WIN[0] < zm < WIN[1]
             if front or side:
                 s = 1 if a[1] + b[1] > 0 else -1
@@ -122,13 +127,17 @@ def cab(m, xb, lod):
     m.add([cab_pt(xb, *p, 1.20) for p in ring], [list(range(n))[::-1], list(range(n))], "black", closed=False)
     if lod == 0:
         for s in (-1, 1):
-            loop = [(1.262, s * 0.70, WS[0]), (1.40, s * 0.05, WS[0]), (1.40, s * 0.05, WS[1]), (1.262, s * 0.70, WS[1])]
+            loop = [(1.262, s * wy, WS[0]), (1.40, s * 0.05, WS[0]), (1.40, s * 0.05, WS[1]), (1.262, s * wy, WS[1])]
             m.tube([cab_pt(xb, *p) for p in loop + loop[:1]], 0.016, 6, "black")
             hw = lambda c: 0.92 - 0.085 * c
             loop = [(0.42, WIN[0]), (1.02, WIN[0]), (1.02, WIN[1]), (0.42, WIN[1]), (0.42, WIN[0])]
             m.tube([cab_pt(xb, c, s * hw(c), z) for c, z in loop], 0.016, 6, "black")
             m.tube([cab_pt(xb, 0.80, s * hw(0.8), z) for z in WIN], 0.012, 6, "chrome")     # vent bar
-            for y0, y1, z1 in ((0.14, 0.40, 2.40),):                        # wipers
+            if flat_wipers:                                                 # parked along the lower edge of the glass
+                p, q = [cab_pt(xb, 1.435 - 0.19 * y, s * y, z) for y, z in ((0.60, WS[0] - 0.02), (0.34, WS[0] + 0.045))]
+                m.tube([p, q], 0.007, 5, "steel")
+                m.tube([cab_pt(xb, 1.43 - 0.19 * y, s * y, WS[0] + 0.05) for y in (0.10, 0.58)], 0.009, 5, "black")
+            for y0, y1, z1 in () if flat_wipers else ((0.14, 0.40, 2.40),):
                 p, q = [cab_pt(xb, 1.43 - 0.212 * y, s * y, z) for y, z in ((y0, 2.09), (y1, z1))]
                 m.tube([p, q], 0.007, 5, "steel")
                 m.tube([cab_pt(xb, 1.42 - 0.212 * y1, s * (y1 + d), z1 + e) for d, e in ((-0.05, -0.20), (0.03, 0.08))], 0.009, 5, "black")
@@ -136,10 +145,10 @@ def cab(m, xb, lod):
         m.tube([cab_pt(xb, 1.405, 0, z) for z in WS], 0.022, 6, "chrome")                      # centre pillar
 
 
-def visor(m, xb, lod):
+def visor(m, xb, lod, wy=0.70):
     if lod == 3:
         return
-    row = [(1.12, 0.80), (1.21, 0.80), (1.262, 0.70), (1.33, 0.38), (1.40, 0.0)]
+    row = [(1.12, 0.80), (1.21, 0.80), (1.262, wy), (1.33, 0.38), (1.40, 0.0)]
     row += [(c, -y) for c, y in reversed(row[:-1])]
     rings = []
     for z, out in ((2.655, 0.015), (2.62, 0.09), (2.56, 0.17)):
@@ -221,7 +230,7 @@ def sleeper(m, xb, length, lod):
 
 
 # ---------------- hood, grille shell, fenders ----------------
-def hood(m, xb, lod):
+def hood(m, xb, lod, zf=1.955, zc=HOOD_Z + 0.015):
     xr, xf = xb + HOOD_C, -0.15
     nx = [10, 7, 3, 1][lod]
     k = [6, 4, 2, 1][lod]
@@ -230,7 +239,7 @@ def hood(m, xb, lod):
         t = i / nx
         x = xf + (xr - xf) * t
         w = 0.665 + 0.145 * t ** 1.3
-        zt = 1.955 + (HOOD_Z + 0.015 - 1.955) * t
+        zt = zf + (zc - zf) * t
         r = 0.15
         half = [(w, 0.84), (w, 1.10), (w, 1.40), (w, 1.62), (w, zt - 0.03 - r)]
         half += [(w - r + r * math.cos(a), zt - 0.03 - r + r * math.sin(a)) for a in [j / k * math.pi / 2 for j in range(1, k + 1)]]
@@ -299,7 +308,7 @@ def grille(m, lod):
                 m.cyl((-0.02, s * 0.628, 0.95 + i * 0.068), (-0.011, s * 0.628, 0.95 + i * 0.068), 0.006, 6, "alu")
 
 
-def fenders(m, lod):
+def fenders(m, lod, AXLE=AXLE, turn_lamps=True):
     nf = [18, 13, 7, 4][lod]
     zc = 0.54
     # offsets across the fender: (y, how far below the crown line)
@@ -334,7 +343,8 @@ def fenders(m, lod):
         m.box((-AXLE - 0.69, s * 0.98, 0.33), (0.014, 0.44, 0.26), "rubber")                                   # splash flap
         if lod < 2:
             m.box((-0.14, s * 0.90, 0.86), (0.16, 0.44, 0.02), "steel", 0.004 if hi else 0)                    # front bracket
-            m.box((-0.24, s * 1.185, 0.98), (0.10, 0.03, 0.035), "amber", c)
+            if turn_lamps:
+                m.box((-0.24, s * 1.185, 0.98), (0.10, 0.03, 0.035), "amber", c)
             P.marker(m, (-AXLE - 0.05, s * 1.02, 1.232), lod, "red", "z")
 
 
@@ -387,7 +397,7 @@ def bumper(m, lod):
 
 
 # ---------------- cab fittings ----------------
-def fittings(m, xb, lod):
+def fittings(m, xb, lod, cleaner=True):
     hi = lod == 0
     c = 0.008 if hi else 0
     if lod < 2:
@@ -420,6 +430,8 @@ def fittings(m, xb, lod):
             m.box((xb + 0.62, s * 0.88, 1.115), (0.98, 0.04, 0.10), "alu", c)                                   # skirt trim
             for i in range(4):
                 P.marker(m, (xb + 0.24 + i * 0.27, s * 0.895, 1.115), lod, "amber", "y" if s > 0 else "-y")
+        if not cleaner:
+            continue
         # external air cleaner with bands, rain cap and rubber intake
         n = [24, 16, 8, 5][lod]
         ax, ay = xb + 1.40, s * 1.03
@@ -470,6 +482,7 @@ def interior(m, xb, lod):
 def chassis(m, lines, st, lod):
     hi = lod == 0
     xb, back = -st["bbc"], -st["bbc"] - st["sleeper"]
+    AXLE, top = st.get("axle", globals()["AXLE"]), st.get("stack", STACK_TOP)
     rear_c = -AXLE - st["wb"]
     rears = [rear_c + SPREAD, rear_c - SPREAD]
     end = rears[-1] - st["tail"]
@@ -481,7 +494,12 @@ def chassis(m, lines, st, lod):
     for s in (-1, 1):
         P.fuel_tank(m, t0, s, lod, st["tank"], 0.31, 0.68, 0.86)
         m.cyl((sx, s * sy, 1.11), (sx, s * sy, 2.40), 0.118, n, "chrome")
-        m.cyl((sx, s * sy, 2.40), (sx, s * sy, STACK_TOP), 0.064, n, "chrome")
+        if st.get("turnout") and lod < 3:  # tip bent rearward
+            m.cyl((sx, s * sy, 2.40), (sx, s * sy, top - 0.34), 0.064, n, "chrome")
+            tip = [(sx, s * sy, top - 0.36), (sx - 0.01, s * sy, top - 0.22), (sx - 0.07, s * sy, top - 0.09), (sx - 0.18, s * sy, top - 0.045)]
+            m.tube(smooth(tip, [4, 2, 1][lod]), 0.0645, n, "chrome")
+        else:
+            m.cyl((sx, s * sy, 2.40), (sx, s * sy, top), 0.064, n, "chrome")
         m.box((xb + 0.64, s * 0.86, 0.63), (0.70, 0.46, 0.42), "alu", 0.012 if hi else 0)   # battery / tool box step
         if lod < 3:
             m.box((xb + 0.64, s * 1.12, 0.43), (0.70, 0.12, 0.03), "alu", 0.006 if hi else 0)

@@ -14,6 +14,9 @@ Last updated 2026-12-28.
 | Peterbilt 359, 119 in hood, 36 in sleeper | 37,936 | 15,060 | 6,484 | 1,104 | Pass | 85 |
 | 359 long hood, 63 in sleeper | 38,172 | 15,120 | 6,484 | 1,104 | Pass | not scored |
 | 359 day cab | 36,088 | 14,172 | 6,332 | 1,056 | Pass | not scored |
+| Peterbilt 379, 127 in hood, 63 in high-roof sleeper | 40,720 | 15,616 | 6,564 | 1,120 | Pass | 86 |
+| 379, 119 in hood, 48 in flat-roof sleeper | 40,200 | 15,452 | 6,524 | 1,104 | Pass | not scored |
+| 379 day cab, 127 in hood | 38,128 | 14,516 | 6,372 | 1,056 | Pass | not scored |
 | Wilson livestock, 53 ft | 44,174 | 11,514 | 4,562 | 598 | Pass | 86 |
 | Wilson, spread axle | 44,174 | 11,514 | 4,562 | 598 | Pass | not scored |
 | Merritt livestock, 53 ft, spread axle | 44,962 | 10,502 | 4,474 | 610 | Pass | 86 |
@@ -23,13 +26,20 @@ Scores are the builder's own judgement from renders, not an independent review. 
 so **none of these is a release candidate yet.** Earlier scores (362, Wilson, Merritt) were 78, 76, 75
 and then 86, 82, 84.
 
+## Peterbilt 379 added
+
+- Three variants, ten paint schemes, five weathering levels, coupled to both trailers.
+- Shares the 359's cab shell, hood, chassis and interior. New: windshield, wipers, lamps, air cleaners, roof height,
+  bent stack tips and the high-roof sleeper. The 359's geometry was checked and did not change.
+- Sizes come from two drawings and one side-on photo; no factory or museum figure was found.
+- A full texture rebuild used to skip the 359 paint. It now builds both.
+
 ## Peterbilt 359 added
 
 - First of the Priority 2 trucks, started at the owner's request before the first three reached 90.
 - Three variants, ten paint schemes, five weathering levels, coupled to both trailers.
 - Overall size is set from the Smithsonian's measurements of its own 1984 truck.
 - Building it exposed wheel hubs that stuck out 5 cm too far on every vehicle. All were corrected and re-exported.
-- The convoy test below still uses the 362 only.
 
 ## What changed in the third version
 
@@ -51,16 +61,16 @@ and then 86, 82, 84.
 
 ## Convoy test
 
-One lane, detail level chosen by distance (40, 120 and 300 m).
+One lane, 362, 359 and 379 in turn, detail level chosen by distance (40, 120 and 300 m).
 
 | Vehicles | Triangles | If all were LOD0 | Draw calls, unbatched |
 |---:|---:|---:|---:|
-| 10 | 223,998 | 756,880 | 275 |
-| 25 | 255,842 | 1,891,806 | 568 |
-| 50 | 294,498 | 3,784,400 | 1,043 |
-| 100 | 371,798 | 7,568,800 | 1,993 |
+| 10 | 231,980 | 806,128 | 275 |
+| 25 | 266,208 | 2,023,134 | 568 |
+| 50 | 307,746 | 4,053,872 | 1,043 |
+| 100 | 390,664 | 8,110,528 | 1,993 |
 
-Textures for one livery and condition: about 341 MB uncompressed. Blender's frame time was nearly the same
+Textures for one livery and condition of all three trucks and both trailers: about 542 MB uncompressed. Blender's frame time was nearly the same
 for every row, so it says nothing useful about speed. Draw calls are the cost to watch in a game.
 
 ## Phases
@@ -72,9 +82,9 @@ for every row, so it says nothing useful about speed. Draw calls are the cost to
 | 3 Peterbilt 362 | Third version done, below the quality bar |
 | 4 Livestock trailers | Third versions done, below the quality bar |
 | 5 Optimisation | LODs, FBX checks and convoy counts done; no Run 8 test |
-| 6 to 8 Other trucks, other trailers, packaging | Peterbilt 359 done; the rest not started |
+| 6 to 8 Other trucks, other trailers, packaging | Peterbilt 359 and 379 done; the rest not started |
 
-The brief holds phase 6 until the first three reach 90. The owner chose to start the next truck anyway.
+The brief holds phase 6 until the first three reach 90. The owner chose to go on with the next trucks anyway.
 
 ## What still keeps them under 90
 

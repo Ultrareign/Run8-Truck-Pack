@@ -1,0 +1,52 @@
+{
+ "long_hood_bumper_to_back_of_cab_in": {
+  "model": 127.394,
+  "reference": 127,
+  "error": 0.0031
+ },
+ "drawing_bumper_to_steer_axle": {
+  "model": 0.78,
+  "reference": 0.77,
+  "error": 0.013
+ },
+ "drawing_wheelbase": {
+  "model": 5.55,
+  "reference": 5.55,
+  "error": -0.0
+ },
+ "drawing_overall_length": {
+  "model": 7.81,
+  "reference": 7.75,
+  "error": 0.0077
+ },
+ "drawing_cab_roof": {
+  "model": 2.84,
+  "reference": 2.855,
+  "error": -0.0053
+ },
+ "drawing_grille_shell_top": {
+  "model": 1.944,
+  "reference": 1.92,
+  "error": 0.0126
+ },
+ "drawing_stack_top": {
+  "model": 3.977,
+  "reference": 3.99,
+  "error": -0.0033
+ },
+ "sleeper_back_in": {
+  "model": 190.394,
+  "reference": 190,
+  "error": 0.0021
+ },
+ "photo_high_roof": {
+  "model": 3.238,
+  "reference": 3.276,
+  "error": -0.0116
+ },
+ "short_sleeper_back_in": {
+  "model": 167.394,
+  "reference": 167,
+  "error": 0.0024
+ }
+}

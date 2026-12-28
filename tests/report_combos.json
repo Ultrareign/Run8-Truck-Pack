@@ -679,6 +679,346 @@
   "fails": [],
   "warnings": []
  },
+ "pete379_merritt53": {
+  "tris": 85682,
+  "size_m": [
+   2.755,
+   22.322,
+   4.156
+  ],
+  "materials": [
+   "R8_atlas",
+   "R8_cab379_paint",
+   "R8_glass",
+   "R8_merritt_alu",
+   "R8_merritt_nose"
+  ],
+  "draw_calls": 28,
+  "degenerate_faces": 0,
+  "duplicate_faces": 0,
+  "textures": {
+   "alu_merritt_clean.png": [
+    4096,
+    1024
+   ],
+   "alu_merritt_clean_rough.png": [
+    4096,
+    1024
+   ],
+   "alu_merritt_metal.png": [
+    8,
+    8
+   ],
+   "alu_merritt_normal.png": [
+    4096,
+    1024
+   ],
+   "atlas_clean.png": [
+    512,
+    512
+   ],
+   "atlas_clean_rough.png": [
+    512,
+    512
+   ],
+   "atlas_emit.png": [
+    512,
+    512
+   ],
+   "atlas_metal.png": [
+    512,
+    512
+   ],
+   "cab379_normal.png": [
+    4096,
+    2048
+   ],
+   "cab379_redwhite_sweep_clean.png": [
+    4096,
+    2048
+   ],
+   "cab379_redwhite_sweep_clean_rough.png": [
+    2048,
+    1024
+   ],
+   "nose_merritt_bare_clean.png": [
+    2048,
+    1024
+   ],
+   "nose_merritt_bare_clean_rough.png": [
+    2048,
+    1024
+   ],
+   "nose_merritt_bare_metal.png": [
+    2048,
+    1024
+   ],
+   "nose_merritt_normal.png": [
+    2048,
+    1024
+   ]
+  },
+  "lowest_z": -0.0,
+  "wheels": 18,
+  "backface_ratio": 0.0,
+  "fails": [],
+  "warnings": []
+ },
+ "pete379_merritt53_articulated": {
+  "tris": 85682,
+  "size_m": [
+   10.61,
+   20.624,
+   4.156
+  ],
+  "materials": [
+   "R8_atlas",
+   "R8_cab379_paint",
+   "R8_glass",
+   "R8_merritt_alu",
+   "R8_merritt_nose"
+  ],
+  "draw_calls": 28,
+  "degenerate_faces": 0,
+  "duplicate_faces": 0,
+  "textures": {
+   "alu_merritt_clean.png": [
+    4096,
+    1024
+   ],
+   "alu_merritt_clean_rough.png": [
+    4096,
+    1024
+   ],
+   "alu_merritt_metal.png": [
+    8,
+    8
+   ],
+   "alu_merritt_normal.png": [
+    4096,
+    1024
+   ],
+   "atlas_clean.png": [
+    512,
+    512
+   ],
+   "atlas_clean_rough.png": [
+    512,
+    512
+   ],
+   "atlas_emit.png": [
+    512,
+    512
+   ],
+   "atlas_metal.png": [
+    512,
+    512
+   ],
+   "cab379_normal.png": [
+    4096,
+    2048
+   ],
+   "cab379_redwhite_sweep_clean.png": [
+    4096,
+    2048
+   ],
+   "cab379_redwhite_sweep_clean_rough.png": [
+    2048,
+    1024
+   ],
+   "nose_merritt_bare_clean.png": [
+    2048,
+    1024
+   ],
+   "nose_merritt_bare_clean_rough.png": [
+    2048,
+    1024
+   ],
+   "nose_merritt_bare_metal.png": [
+    2048,
+    1024
+   ],
+   "nose_merritt_normal.png": [
+    2048,
+    1024
+   ]
+  },
+  "lowest_z": -0.0,
+  "wheels": 18,
+  "backface_ratio": 0.063,
+  "fails": [],
+  "warnings": []
+ },
+ "pete379_short_wilson53": {
+  "tris": 84374,
+  "size_m": [
+   2.755,
+   21.692,
+   4.106
+  ],
+  "materials": [
+   "R8_atlas",
+   "R8_cab379_paint",
+   "R8_glass",
+   "R8_wilson_alu",
+   "R8_wilson_nose"
+  ],
+  "draw_calls": 28,
+  "degenerate_faces": 0,
+  "duplicate_faces": 0,
+  "textures": {
+   "alu_wilson_clean.png": [
+    4096,
+    1024
+   ],
+   "alu_wilson_clean_rough.png": [
+    4096,
+    1024
+   ],
+   "alu_wilson_metal.png": [
+    8,
+    8
+   ],
+   "alu_wilson_normal.png": [
+    4096,
+    1024
+   ],
+   "atlas_clean.png": [
+    512,
+    512
+   ],
+   "atlas_clean_rough.png": [
+    512,
+    512
+   ],
+   "atlas_emit.png": [
+    512,
+    512
+   ],
+   "atlas_metal.png": [
+    512,
+    512
+   ],
+   "cab379_normal.png": [
+    4096,
+    2048
+   ],
+   "cab379_redwhite_sweep_clean.png": [
+    4096,
+    2048
+   ],
+   "cab379_redwhite_sweep_clean_rough.png": [
+    2048,
+    1024
+   ],
+   "nose_wilson_bare_clean.png": [
+    2048,
+    1024
+   ],
+   "nose_wilson_bare_clean_rough.png": [
+    2048,
+    1024
+   ],
+   "nose_wilson_bare_metal.png": [
+    2048,
+    1024
+   ],
+   "nose_wilson_normal.png": [
+    2048,
+    1024
+   ]
+  },
+  "lowest_z": -0.0,
+  "wheels": 18,
+  "backface_ratio": 0.007,
+  "fails": [],
+  "warnings": []
+ },
+ "pete379_short_wilson53_articulated": {
+  "tris": 84374,
+  "size_m": [
+   10.578,
+   20.011,
+   4.106
+  ],
+  "materials": [
+   "R8_atlas",
+   "R8_cab379_paint",
+   "R8_glass",
+   "R8_wilson_alu",
+   "R8_wilson_nose"
+  ],
+  "draw_calls": 28,
+  "degenerate_faces": 0,
+  "duplicate_faces": 0,
+  "textures": {
+   "alu_wilson_clean.png": [
+    4096,
+    1024
+   ],
+   "alu_wilson_clean_rough.png": [
+    4096,
+    1024
+   ],
+   "alu_wilson_metal.png": [
+    8,
+    8
+   ],
+   "alu_wilson_normal.png": [
+    4096,
+    1024
+   ],
+   "atlas_clean.png": [
+    512,
+    512
+   ],
+   "atlas_clean_rough.png": [
+    512,
+    512
+   ],
+   "atlas_emit.png": [
+    512,
+    512
+   ],
+   "atlas_metal.png": [
+    512,
+    512
+   ],
+   "cab379_normal.png": [
+    4096,
+    2048
+   ],
+   "cab379_redwhite_sweep_clean.png": [
+    4096,
+    2048
+   ],
+   "cab379_redwhite_sweep_clean_rough.png": [
+    2048,
+    1024
+   ],
+   "nose_wilson_bare_clean.png": [
+    2048,
+    1024
+   ],
+   "nose_wilson_bare_clean_rough.png": [
+    2048,
+    1024
+   ],
+   "nose_wilson_bare_metal.png": [
+    2048,
+    1024
+   ],
+   "nose_wilson_normal.png": [
+    2048,
+    1024
+   ]
+  },
+  "lowest_z": -0.0,
+  "wheels": 18,
+  "backface_ratio": 0.066,
+  "fails": [],
+  "warnings": []
+ },
  "clearance": {
   "pete359+merritt53": {
    "nose_to_cab": 0.51,
@@ -838,6 +1178,66 @@
   "pete362_short_single+wilson53_spread": {
    "nose_to_cab": 1.82,
    "frame_to_neck": 0.59,
+   "coupling_gap": 0.0
+  },
+  "pete379+merritt53": {
+   "nose_to_cab": 0.54,
+   "frame_to_neck": 0.34,
+   "coupling_gap": 0.0
+  },
+  "pete379+merritt53_tandem": {
+   "nose_to_cab": 0.54,
+   "frame_to_neck": 0.34,
+   "coupling_gap": 0.0
+  },
+  "pete379+wilson53": {
+   "nose_to_cab": 0.55,
+   "frame_to_neck": 0.19,
+   "coupling_gap": 0.0
+  },
+  "pete379+wilson53_spread": {
+   "nose_to_cab": 0.55,
+   "frame_to_neck": 0.19,
+   "coupling_gap": 0.0
+  },
+  "pete379_daycab+merritt53": {
+   "nose_to_cab": 1.34,
+   "frame_to_neck": 0.34,
+   "coupling_gap": 0.0
+  },
+  "pete379_daycab+merritt53_tandem": {
+   "nose_to_cab": 1.34,
+   "frame_to_neck": 0.34,
+   "coupling_gap": 0.0
+  },
+  "pete379_daycab+wilson53": {
+   "nose_to_cab": 1.35,
+   "frame_to_neck": 0.19,
+   "coupling_gap": 0.0
+  },
+  "pete379_daycab+wilson53_spread": {
+   "nose_to_cab": 1.35,
+   "frame_to_neck": 0.19,
+   "coupling_gap": 0.0
+  },
+  "pete379_short+merritt53": {
+   "nose_to_cab": 0.5,
+   "frame_to_neck": 0.34,
+   "coupling_gap": 0.0
+  },
+  "pete379_short+merritt53_tandem": {
+   "nose_to_cab": 0.5,
+   "frame_to_neck": 0.34,
+   "coupling_gap": 0.0
+  },
+  "pete379_short+wilson53": {
+   "nose_to_cab": 0.51,
+   "frame_to_neck": 0.19,
+   "coupling_gap": 0.0
+  },
+  "pete379_short+wilson53_spread": {
+   "nose_to_cab": 0.51,
+   "frame_to_neck": 0.19,
    "coupling_gap": 0.0
   }
  }
