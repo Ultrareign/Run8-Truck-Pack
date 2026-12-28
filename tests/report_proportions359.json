@@ -1,0 +1,57 @@
+{
+ "museum_length_m": {
+  "model": 7.644,
+  "reference": 7.644,
+  "error": -0.0
+ },
+ "museum_height_m": {
+  "model": 3.734,
+  "reference": 3.734,
+  "error": 0.0
+ },
+ "museum_width_m": {
+  "model": 2.5,
+  "reference": 2.438,
+  "error": 0.0253
+ },
+ "standard_bumper_to_sleeper_back_in": {
+  "model": 155.394,
+  "reference": 155,
+  "error": 0.0025
+ },
+ "bumper_to_back_of_cab_in": {
+  "model": 119.394,
+  "reference": 119,
+  "error": 0.0033
+ },
+ "long_hood_bumper_to_sleeper_back_in": {
+  "model": 190.394,
+  "reference": 190,
+  "error": 0.0021
+ },
+ "drawing_bumper_to_steer_axle": {
+  "model": 0.638,
+  "reference": 0.64,
+  "error": -0.003
+ },
+ "drawing_wheelbase": {
+  "model": 6.076,
+  "reference": 6.076,
+  "error": 0.0
+ },
+ "drawing_grille_shell_top": {
+  "model": 1.918,
+  "reference": 1.891,
+  "error": 0.014
+ },
+ "drawing_cab_roof": {
+  "model": 2.628,
+  "reference": 2.587,
+  "error": 0.016
+ },
+ "drawing_sleeper_roof": {
+  "model": 2.695,
+  "reference": 2.696,
+  "error": -0.0003
+ }
+}

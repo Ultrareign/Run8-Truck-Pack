@@ -149,7 +149,7 @@
  "merritt53_LOD2": {
   "tris": 4474,
   "size_m": [
-   2.686,
+   2.661,
    16.224,
    4.15
   ],
@@ -448,7 +448,7 @@
  "merritt53_tandem_LOD2": {
   "tris": 4474,
   "size_m": [
-   2.686,
+   2.661,
    16.224,
    4.15
   ],
@@ -747,7 +747,7 @@
  "wilson53_LOD2": {
   "tris": 4562,
   "size_m": [
-   2.686,
+   2.661,
    16.507,
    4.1
   ],
@@ -816,7 +816,7 @@
   },
   "lowest_z": -0.0,
   "wheels": 8,
-  "backface_ratio": 0.003,
+  "backface_ratio": 0.0,
   "fails": [],
   "warnings": []
  },
@@ -1046,7 +1046,7 @@
  "wilson53_spread_LOD2": {
   "tris": 4562,
   "size_m": [
-   2.686,
+   2.661,
    16.507,
    4.1
   ],
@@ -1115,7 +1115,7 @@
   },
   "lowest_z": -0.0,
   "wheels": 8,
-  "backface_ratio": 0.003,
+  "backface_ratio": 0.0,
   "fails": [],
   "warnings": []
  },

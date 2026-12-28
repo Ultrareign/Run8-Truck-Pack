@@ -1,0 +1,39 @@
+{
+  "name": "pete359_exhd",
+  "category": "trucks",
+  "units": "metres",
+  "forward": "-Y in Blender; FBX is Y-up",
+  "origin": "ground, directly below the coupling point",
+  "lods": {
+    "0": 38172,
+    "1": 15120,
+    "2": 6484,
+    "3": 1104
+  },
+  "size_m": {
+    "width": 2.6,
+    "length": 8.484,
+    "height": 3.734
+  },
+  "info": {
+    "fifth_wheel_x": -6.79,
+    "coupling_z": 1.2446,
+    "wheelbase_m": 6.38,
+    "cab_back_x": -4.826,
+    "frame_end_x": -8.424,
+    "axles_x": [
+      -0.66,
+      -6.38,
+      -7.7
+    ],
+    "tandem": true,
+    "cab": "sleeper",
+    "bbc_m": 3.226,
+    "sleeper_m": 1.6,
+    "air_socket": [
+      -4.880999999999999,
+      0,
+      1.62
+    ]
+  }
+}

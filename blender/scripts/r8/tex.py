@@ -6,6 +6,7 @@ import numpy as np
 import bpy
 from .geo import SWATCHES, ATLAS_H
 from . import truck362 as T
+from . import truck359 as C
 from . import trailer as TR
 
 DIRT = np.array([0.40, 0.33, 0.25], np.float32)
@@ -316,6 +317,75 @@ def nose_textures(out, kind, w=2048, h=1024):
         save(os.path.join(out, f"nose_{kind}_{scheme}_metal.png"), metal[:8, :8] if metal.std() == 0 else metal, "Non-Color")
 
 
+# ---------------- 359 livery: side projection, left side in the upper half ----------------
+def paint359(scheme, c, z):
+    base, stripe, accent, style = SCHEMES[scheme]
+    rgb = np.ones((*c.shape, 3), np.float32) * np.array(base, np.float32)
+    lettered = scheme in LETTERING
+    if style == "sweep":  # two level panels, cut off at an angle behind the grille shell
+        nose = c < 2.62 + (z - 1.5) * 0.5
+        rgb = mix(rgb, stripe, band(z - 1.49, 0.085) * nose)
+        rgb = mix(rgb, accent, band(np.abs(z - 1.49) - 0.108, 0.007) * (c < 2.66 + (z - 1.5) * 0.5))
+        if not lettered:
+            rgb = mix(rgb, stripe, band(z - 1.70, 0.055) * nose)
+            wedge = (z > 1.75) & (z < 2.66) & (c < -0.10 - (z - 1.75) * 0.32) & (c > -0.50 - (z - 1.75) * 0.32)
+            rgb = mix(rgb, stripe, wedge.astype(np.float32))
+    elif style == "retro":
+        rise = np.clip((-c - 0.05) * 1.1, 0, 0 if lettered else 0.62)
+        for zc, hh, col in ((1.53, 0.065, stripe), (1.40, 0.04, accent), (1.32, 0.018, stripe)):
+            rgb = mix(rgb, col, band(z - zc - rise, hh))
+    elif style == "twotone":
+        rgb = mix(rgb, stripe, np.clip((z - 1.66) / 0.005 + 0.5, 0, 1))
+        rgb = mix(rgb, accent, band(z - 1.63, 0.018))
+        rgb = mix(rgb, stripe, band(z - 1.36, 0.03))
+    return rgb
+
+
+def cab359_textures(out, w=4096, h=1024):
+    c1 = C.C_MAX - (np.arange(w) + 0.5) / w * (C.C_MAX - C.C_MIN)
+    z1 = C.V_LO + (np.arange(h) + 0.5) / h * (C.V_HI - C.V_LO)
+    c, z = np.tile(c1, (h, 1)).astype(np.float32), np.tile(z1[:, None], (1, w)).astype(np.float32)
+    seam, rivet = np.zeros_like(c), np.zeros_like(c)
+    t, (d0, d1), (e0, e1) = 0.007, C.DOOR, C.DOOR_Z
+    inc, inz = (c > d0 - t) & (c < d1 + t), (z > e0 - t) & (z < e1 + t)
+    seam = np.maximum(np.maximum(band(c - d0, t), band(c - d1, t)) * inz, np.maximum(band(z - e0, t), band(z - e1, t)) * inc)
+    seam = np.maximum(seam, band(c - 1.27, 0.006) * (z > 1.1) * (z < 2.04))
+    dot = lambda a, b: np.clip((0.009 - np.hypot(np.mod(a, 0.08) - 0.04, b)) / 0.004, 0, 1)
+    for zr, a, b in ((1.80, 1.30, 3.0), (1.17, -1.7, 1.2), (2.02, -0.05, 1.25), (2.655, -1.7, 1.2)):
+        rivet = np.maximum(rivet, dot(c, z - zr) * (c > a) * (c < b))
+    for cr in (1.33, 0.22, -0.05):
+        rivet = np.maximum(rivet, dot(z, c - cr) * (z > 1.2) * (z < 2.0))
+    n = normal_from_height(rivet * 1.3 - seam * 2.0, 1.0)
+    # the right half runs the other way along the truck, so rebuild its slopes from the flipped relief
+    nr = normal_from_height((rivet * 1.3 - seam * 2.0)[:, ::-1], 1.0)
+    save(os.path.join(out, "cab359_normal.png"), np.concatenate((nr, n)), "Non-Color")
+    x = c - 119 * C.IN  # wheel spray, taken at the standard hood length
+    extra = 0.6 * np.exp(-((np.hypot(x + C.AXLE, z - 0.54) - 0.62) / 0.25) ** 2) + np.clip((-c - 0.2) / 1.4, 0, 1) * np.clip((2.0 - z) / 1.0, 0, 1) * 0.3
+    jobs = [(s, "clean") for s in SCHEMES] + [("redwhite_sweep", q) for q in WEATHER if q != "clean"] + [(s, "working") for s in LETTERING]
+    for scheme, weather in jobs:
+        tone = 0.975 + 0.05 * noise(h, w, 60, 31)
+        clean = paint359(scheme, c, z) * tone[..., None] * (1 - 0.45 * seam)[..., None]
+        halves = []
+        for left in (False, True):  # lower half first: image rows run bottom to top
+            rgb = clean.copy() if left else clean[:, ::-1].copy()
+            if scheme in LETTERING:
+                name, door, col = LETTERING[scheme]
+                xx = (-c if left else c[:, ::-1])
+                k = -1 if left else 1
+                mask = text_mask(name, 0.60, 0.11, k * -0.46, 2.58, xx, z)
+                for line, cz, hh in zip(door, (1.90, 1.815, 1.75), (0.075, 0.05, 0.035)):
+                    mask |= text_mask(line, 0.58, hh, k * 0.72, cz, xx, z)
+                rgb[mask] = col
+            halves.append(rgb)
+        rgb = np.concatenate(halves)
+        rough = np.full(rgb.shape[:2], 0.24, np.float32)
+        a = WEATHER[weather]
+        if a:
+            rgb, rough = grime(rgb, rough, a, np.concatenate((z, z)), np.concatenate((extra[:, ::-1], extra)), 41, weather == "aged")
+        save(os.path.join(out, f"cab359_{scheme}_{weather}.png"), rgb)
+        save(os.path.join(out, f"cab359_{scheme}_{weather}_rough.png"), rough[::2, ::2], "Non-Color")
+
+
 # ---------------- trailer aluminium: u = length, v = height ----------------
 def alu_textures(out, kind, w=4096, h=1024):
     st = TR.STYLES[kind]
@@ -396,6 +466,7 @@ def materials(tex_dir, scheme="redwhite_sweep", weather="clean", ao=False, trail
     out = {
         "atlas": material("R8_atlas", tex_dir, f"atlas_{trim}{tw}.png", f"atlas_{trim}{tw}_rough.png", f"atlas_{trim}metal.png", emit="atlas_emit.png", ao=ao),
         "cab": material("R8_cab_paint", tex_dir, f"cab_{scheme}_{weather}.png", f"cab_{scheme}_{weather}_rough.png", normal="cab_normal.png", ao=ao),
+        "cab359": material("R8_cab359_paint", tex_dir, f"cab359_{scheme}_{weather}.png", f"cab359_{scheme}_{weather}_rough.png", normal="cab359_normal.png", ao=ao),
         "glass": material("R8_glass", tex_dir, color=(0.02, 0.03, 0.035), r=0.04, alpha=0.5),
     }
     for kind, tag in (("wilson", "alu_w"), ("merritt", "alu_m")):

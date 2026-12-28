@@ -10,7 +10,7 @@
    5,
    0
   ],
-  "eevee_seconds": 0.386
+  "eevee_seconds": 0.294
  },
  "25": {
   "triangles": 255842,
@@ -22,7 +22,7 @@
    6,
    14
   ],
-  "eevee_seconds": 0.28
+  "eevee_seconds": 0.283
  },
  "50": {
   "triangles": 294498,
@@ -34,7 +34,7 @@
    6,
    39
   ],
-  "eevee_seconds": 0.283
+  "eevee_seconds": 0.301
  },
  "100": {
   "triangles": 371798,
@@ -46,6 +46,6 @@
    6,
    89
   ],
-  "eevee_seconds": 0.298
+  "eevee_seconds": 0.294
  }
 }

@@ -31,7 +31,7 @@ def wheel(name, x, y, lod, inner=False):
     m.lathe([(0.29, hw * 0.82), (0.278, hw * 0.98), (0.262, hw * 0.75), (0.245, hw * 0.3), (0.17, hw * 0.5),
              (0.125, hw * 0.78), (0.0, hw * 0.78)], c, n, s, "chrome")
     z = TIRE_R
-    m.cyl((x, y + s * hw * 0.75, z), (x, y + s * (hw * 0.75 + 0.09), z), 0.07, [12, 10, 6, 6][lod], "chrome", r1=0.055)
+    m.cyl((x, y + s * hw * 0.75, z), (x, y + s * (hw * 0.75 + 0.04), z), 0.07, [12, 10, 6, 6][lod], "chrome", r1=0.055)
     if lod == 1:  # hand holes only
         for i in range(10):
             a = (i + 0.5) * math.tau / 10

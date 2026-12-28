@@ -11,6 +11,9 @@ Last updated 2026-12-28.
 | 362 long wheelbase | 31,120 | 13,484 | 5,638 | 942 | Pass | not scored |
 | 362 day cab | 28,638 | 12,150 | 5,422 | 940 | Pass | not scored |
 | 362 day cab, single axle | 23,406 | 9,562 | 3,890 | 844 | Pass | not scored |
+| Peterbilt 359, 119 in hood, 36 in sleeper | 37,936 | 15,060 | 6,484 | 1,104 | Pass | 85 |
+| 359 long hood, 63 in sleeper | 38,172 | 15,120 | 6,484 | 1,104 | Pass | not scored |
+| 359 day cab | 36,088 | 14,172 | 6,332 | 1,056 | Pass | not scored |
 | Wilson livestock, 53 ft | 44,174 | 11,514 | 4,562 | 598 | Pass | 86 |
 | Wilson, spread axle | 44,174 | 11,514 | 4,562 | 598 | Pass | not scored |
 | Merritt livestock, 53 ft, spread axle | 44,962 | 10,502 | 4,474 | 610 | Pass | 86 |
@@ -19,6 +22,14 @@ Last updated 2026-12-28.
 Scores are the builder's own judgement from renders, not an independent review. The release bar is 90,
 so **none of these is a release candidate yet.** Earlier scores (362, Wilson, Merritt) were 78, 76, 75
 and then 86, 82, 84.
+
+## Peterbilt 359 added
+
+- First of the Priority 2 trucks, started at the owner's request before the first three reached 90.
+- Three variants, ten paint schemes, five weathering levels, coupled to both trailers.
+- Overall size is set from the Smithsonian's measurements of its own 1984 truck.
+- Building it exposed wheel hubs that stuck out 5 cm too far on every vehicle. All were corrected and re-exported.
+- The convoy test below still uses the 362 only.
 
 ## What changed in the third version
 
@@ -61,13 +72,13 @@ for every row, so it says nothing useful about speed. Draw calls are the cost to
 | 3 Peterbilt 362 | Third version done, below the quality bar |
 | 4 Livestock trailers | Third versions done, below the quality bar |
 | 5 Optimisation | LODs, FBX checks and convoy counts done; no Run 8 test |
-| 6 to 8 Other trucks, other trailers, packaging | Not started |
+| 6 to 8 Other trucks, other trailers, packaging | Peterbilt 359 done; the rest not started |
 
-Phase 6 waits on the quality bar, as the brief requires.
+The brief holds phase 6 until the first three reach 90. The owner chose to start the next truck anyway.
 
 ## What still keeps them under 90
 
-- No in-game test, and no factory measurement for any vehicle.
+- No in-game test, and no factory measurement for any vehicle. The 359 has museum measurements for overall size only.
 - The day cabs still sit below some target triangle ranges: both at LOD0, and the single-axle one at LOD1 and LOD2.
 - LOD3 is plain, most visibly in the truck's wheels.
 - Truck proportions are tested against two drawings. Trailer proportions were compared with photos by eye.

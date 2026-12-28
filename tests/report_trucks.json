@@ -1,4 +1,610 @@
 {
+ "pete359_LOD0": {
+  "tris": 37936,
+  "size_m": [
+   2.6,
+   7.644,
+   3.734
+  ],
+  "materials": [
+   "R8_atlas",
+   "R8_cab359_paint",
+   "R8_glass"
+  ],
+  "draw_calls": 15,
+  "degenerate_faces": 0,
+  "duplicate_faces": 0,
+  "textures": {
+   "atlas_clean.png": [
+    512,
+    512
+   ],
+   "atlas_clean_rough.png": [
+    512,
+    512
+   ],
+   "atlas_emit.png": [
+    512,
+    512
+   ],
+   "atlas_metal.png": [
+    512,
+    512
+   ],
+   "cab359_normal.png": [
+    4096,
+    2048
+   ],
+   "cab359_redwhite_sweep_clean.png": [
+    4096,
+    2048
+   ],
+   "cab359_redwhite_sweep_clean_rough.png": [
+    2048,
+    1024
+   ]
+  },
+  "lowest_z": -0.0,
+  "wheels": 10,
+  "backface_ratio": 0.0,
+  "fails": [],
+  "warnings": []
+ },
+ "pete359_LOD1": {
+  "tris": 15060,
+  "size_m": [
+   2.6,
+   7.639,
+   3.734
+  ],
+  "materials": [
+   "R8_atlas",
+   "R8_cab359_paint",
+   "R8_glass"
+  ],
+  "draw_calls": 14,
+  "degenerate_faces": 0,
+  "duplicate_faces": 0,
+  "textures": {
+   "atlas_clean.png": [
+    512,
+    512
+   ],
+   "atlas_clean_rough.png": [
+    512,
+    512
+   ],
+   "atlas_emit.png": [
+    512,
+    512
+   ],
+   "atlas_metal.png": [
+    512,
+    512
+   ],
+   "cab359_normal.png": [
+    4096,
+    2048
+   ],
+   "cab359_redwhite_sweep_clean.png": [
+    4096,
+    2048
+   ],
+   "cab359_redwhite_sweep_clean_rough.png": [
+    2048,
+    1024
+   ]
+  },
+  "lowest_z": -0.0,
+  "wheels": 10,
+  "backface_ratio": 0.001,
+  "fails": [],
+  "warnings": []
+ },
+ "pete359_LOD2": {
+  "tris": 6484,
+  "size_m": [
+   2.6,
+   7.584,
+   3.734
+  ],
+  "materials": [
+   "R8_atlas",
+   "R8_cab359_paint"
+  ],
+  "draw_calls": 13,
+  "degenerate_faces": 0,
+  "duplicate_faces": 0,
+  "textures": {
+   "atlas_clean.png": [
+    512,
+    512
+   ],
+   "atlas_clean_rough.png": [
+    512,
+    512
+   ],
+   "atlas_emit.png": [
+    512,
+    512
+   ],
+   "atlas_metal.png": [
+    512,
+    512
+   ],
+   "cab359_normal.png": [
+    4096,
+    2048
+   ],
+   "cab359_redwhite_sweep_clean.png": [
+    4096,
+    2048
+   ],
+   "cab359_redwhite_sweep_clean_rough.png": [
+    2048,
+    1024
+   ]
+  },
+  "lowest_z": -0.0,
+  "wheels": 10,
+  "backface_ratio": 0.002,
+  "fails": [],
+  "warnings": []
+ },
+ "pete359_LOD3": {
+  "tris": 1104,
+  "size_m": [
+   2.6,
+   7.584,
+   3.734
+  ],
+  "materials": [
+   "R8_atlas",
+   "R8_cab359_paint"
+  ],
+  "draw_calls": 9,
+  "degenerate_faces": 0,
+  "duplicate_faces": 0,
+  "textures": {
+   "atlas_clean.png": [
+    512,
+    512
+   ],
+   "atlas_clean_rough.png": [
+    512,
+    512
+   ],
+   "atlas_emit.png": [
+    512,
+    512
+   ],
+   "atlas_metal.png": [
+    512,
+    512
+   ],
+   "cab359_normal.png": [
+    4096,
+    2048
+   ],
+   "cab359_redwhite_sweep_clean.png": [
+    4096,
+    2048
+   ],
+   "cab359_redwhite_sweep_clean_rough.png": [
+    2048,
+    1024
+   ]
+  },
+  "lowest_z": -0.0,
+  "wheels": 6,
+  "backface_ratio": 0.003,
+  "fails": [],
+  "warnings": []
+ },
+ "pete359_daycab_LOD0": {
+  "tris": 36088,
+  "size_m": [
+   2.6,
+   6.93,
+   3.734
+  ],
+  "materials": [
+   "R8_atlas",
+   "R8_cab359_paint",
+   "R8_glass"
+  ],
+  "draw_calls": 15,
+  "degenerate_faces": 0,
+  "duplicate_faces": 0,
+  "textures": {
+   "atlas_clean.png": [
+    512,
+    512
+   ],
+   "atlas_clean_rough.png": [
+    512,
+    512
+   ],
+   "atlas_emit.png": [
+    512,
+    512
+   ],
+   "atlas_metal.png": [
+    512,
+    512
+   ],
+   "cab359_normal.png": [
+    4096,
+    2048
+   ],
+   "cab359_redwhite_sweep_clean.png": [
+    4096,
+    2048
+   ],
+   "cab359_redwhite_sweep_clean_rough.png": [
+    2048,
+    1024
+   ]
+  },
+  "lowest_z": -0.0,
+  "wheels": 10,
+  "backface_ratio": 0.001,
+  "fails": [],
+  "warnings": []
+ },
+ "pete359_daycab_LOD1": {
+  "tris": 14172,
+  "size_m": [
+   2.6,
+   6.925,
+   3.734
+  ],
+  "materials": [
+   "R8_atlas",
+   "R8_cab359_paint",
+   "R8_glass"
+  ],
+  "draw_calls": 14,
+  "degenerate_faces": 0,
+  "duplicate_faces": 0,
+  "textures": {
+   "atlas_clean.png": [
+    512,
+    512
+   ],
+   "atlas_clean_rough.png": [
+    512,
+    512
+   ],
+   "atlas_emit.png": [
+    512,
+    512
+   ],
+   "atlas_metal.png": [
+    512,
+    512
+   ],
+   "cab359_normal.png": [
+    4096,
+    2048
+   ],
+   "cab359_redwhite_sweep_clean.png": [
+    4096,
+    2048
+   ],
+   "cab359_redwhite_sweep_clean_rough.png": [
+    2048,
+    1024
+   ]
+  },
+  "lowest_z": -0.0,
+  "wheels": 10,
+  "backface_ratio": 0.002,
+  "fails": [],
+  "warnings": []
+ },
+ "pete359_daycab_LOD2": {
+  "tris": 6332,
+  "size_m": [
+   2.6,
+   6.87,
+   3.734
+  ],
+  "materials": [
+   "R8_atlas",
+   "R8_cab359_paint"
+  ],
+  "draw_calls": 13,
+  "degenerate_faces": 0,
+  "duplicate_faces": 0,
+  "textures": {
+   "atlas_clean.png": [
+    512,
+    512
+   ],
+   "atlas_clean_rough.png": [
+    512,
+    512
+   ],
+   "atlas_emit.png": [
+    512,
+    512
+   ],
+   "atlas_metal.png": [
+    512,
+    512
+   ],
+   "cab359_normal.png": [
+    4096,
+    2048
+   ],
+   "cab359_redwhite_sweep_clean.png": [
+    4096,
+    2048
+   ],
+   "cab359_redwhite_sweep_clean_rough.png": [
+    2048,
+    1024
+   ]
+  },
+  "lowest_z": -0.0,
+  "wheels": 10,
+  "backface_ratio": 0.002,
+  "fails": [],
+  "warnings": []
+ },
+ "pete359_daycab_LOD3": {
+  "tris": 1056,
+  "size_m": [
+   2.6,
+   6.87,
+   3.734
+  ],
+  "materials": [
+   "R8_atlas",
+   "R8_cab359_paint"
+  ],
+  "draw_calls": 9,
+  "degenerate_faces": 0,
+  "duplicate_faces": 0,
+  "textures": {
+   "atlas_clean.png": [
+    512,
+    512
+   ],
+   "atlas_clean_rough.png": [
+    512,
+    512
+   ],
+   "atlas_emit.png": [
+    512,
+    512
+   ],
+   "atlas_metal.png": [
+    512,
+    512
+   ],
+   "cab359_normal.png": [
+    4096,
+    2048
+   ],
+   "cab359_redwhite_sweep_clean.png": [
+    4096,
+    2048
+   ],
+   "cab359_redwhite_sweep_clean_rough.png": [
+    2048,
+    1024
+   ]
+  },
+  "lowest_z": -0.0,
+  "wheels": 6,
+  "backface_ratio": 0.005,
+  "fails": [],
+  "warnings": []
+ },
+ "pete359_exhd_LOD0": {
+  "tris": 38172,
+  "size_m": [
+   2.6,
+   8.484,
+   3.734
+  ],
+  "materials": [
+   "R8_atlas",
+   "R8_cab359_paint",
+   "R8_glass"
+  ],
+  "draw_calls": 15,
+  "degenerate_faces": 0,
+  "duplicate_faces": 0,
+  "textures": {
+   "atlas_clean.png": [
+    512,
+    512
+   ],
+   "atlas_clean_rough.png": [
+    512,
+    512
+   ],
+   "atlas_emit.png": [
+    512,
+    512
+   ],
+   "atlas_metal.png": [
+    512,
+    512
+   ],
+   "cab359_normal.png": [
+    4096,
+    2048
+   ],
+   "cab359_redwhite_sweep_clean.png": [
+    4096,
+    2048
+   ],
+   "cab359_redwhite_sweep_clean_rough.png": [
+    2048,
+    1024
+   ]
+  },
+  "lowest_z": -0.0,
+  "wheels": 10,
+  "backface_ratio": 0.002,
+  "fails": [],
+  "warnings": []
+ },
+ "pete359_exhd_LOD1": {
+  "tris": 15120,
+  "size_m": [
+   2.6,
+   8.479,
+   3.734
+  ],
+  "materials": [
+   "R8_atlas",
+   "R8_cab359_paint",
+   "R8_glass"
+  ],
+  "draw_calls": 14,
+  "degenerate_faces": 0,
+  "duplicate_faces": 0,
+  "textures": {
+   "atlas_clean.png": [
+    512,
+    512
+   ],
+   "atlas_clean_rough.png": [
+    512,
+    512
+   ],
+   "atlas_emit.png": [
+    512,
+    512
+   ],
+   "atlas_metal.png": [
+    512,
+    512
+   ],
+   "cab359_normal.png": [
+    4096,
+    2048
+   ],
+   "cab359_redwhite_sweep_clean.png": [
+    4096,
+    2048
+   ],
+   "cab359_redwhite_sweep_clean_rough.png": [
+    2048,
+    1024
+   ]
+  },
+  "lowest_z": -0.0,
+  "wheels": 10,
+  "backface_ratio": 0.003,
+  "fails": [],
+  "warnings": []
+ },
+ "pete359_exhd_LOD2": {
+  "tris": 6484,
+  "size_m": [
+   2.6,
+   8.424,
+   3.734
+  ],
+  "materials": [
+   "R8_atlas",
+   "R8_cab359_paint"
+  ],
+  "draw_calls": 13,
+  "degenerate_faces": 0,
+  "duplicate_faces": 0,
+  "textures": {
+   "atlas_clean.png": [
+    512,
+    512
+   ],
+   "atlas_clean_rough.png": [
+    512,
+    512
+   ],
+   "atlas_emit.png": [
+    512,
+    512
+   ],
+   "atlas_metal.png": [
+    512,
+    512
+   ],
+   "cab359_normal.png": [
+    4096,
+    2048
+   ],
+   "cab359_redwhite_sweep_clean.png": [
+    4096,
+    2048
+   ],
+   "cab359_redwhite_sweep_clean_rough.png": [
+    2048,
+    1024
+   ]
+  },
+  "lowest_z": -0.0,
+  "wheels": 10,
+  "backface_ratio": 0.002,
+  "fails": [],
+  "warnings": []
+ },
+ "pete359_exhd_LOD3": {
+  "tris": 1104,
+  "size_m": [
+   2.6,
+   8.424,
+   3.734
+  ],
+  "materials": [
+   "R8_atlas",
+   "R8_cab359_paint"
+  ],
+  "draw_calls": 9,
+  "degenerate_faces": 0,
+  "duplicate_faces": 0,
+  "textures": {
+   "atlas_clean.png": [
+    512,
+    512
+   ],
+   "atlas_clean_rough.png": [
+    512,
+    512
+   ],
+   "atlas_emit.png": [
+    512,
+    512
+   ],
+   "atlas_metal.png": [
+    512,
+    512
+   ],
+   "cab359_normal.png": [
+    4096,
+    2048
+   ],
+   "cab359_redwhite_sweep_clean.png": [
+    4096,
+    2048
+   ],
+   "cab359_redwhite_sweep_clean_rough.png": [
+    2048,
+    1024
+   ]
+  },
+  "lowest_z": -0.0,
+  "wheels": 6,
+  "backface_ratio": 0.003,
+  "fails": [],
+  "warnings": []
+ },
  "pete362_LOD0": {
   "tris": 31120,
   "size_m": [
