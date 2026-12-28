@@ -1,0 +1,51 @@
+{
+ "texture_MB_uncompressed": 252,
+ "10": {
+  "triangles": 148586,
+  "all_LOD0_triangles": 756840,
+  "draw_calls_unbatched": 265,
+  "vehicles_per_lod": [
+   1,
+   4,
+   5,
+   0
+  ],
+  "eevee_seconds": 0.271
+ },
+ "25": {
+  "triangles": 172828,
+  "all_LOD0_triangles": 1891700,
+  "draw_calls_unbatched": 543,
+  "vehicles_per_lod": [
+   1,
+   4,
+   6,
+   14
+  ],
+  "eevee_seconds": 0.264
+ },
+ "50": {
+  "triangles": 210462,
+  "all_LOD0_triangles": 3784200,
+  "draw_calls_unbatched": 993,
+  "vehicles_per_lod": [
+   1,
+   4,
+   6,
+   39
+  ],
+  "eevee_seconds": 0.254
+ },
+ "100": {
+  "triangles": 285662,
+  "all_LOD0_triangles": 7568400,
+  "draw_calls_unbatched": 1893,
+  "vehicles_per_lod": [
+   1,
+   4,
+   6,
+   89
+  ],
+  "eevee_seconds": 0.262
+ }
+}

@@ -1,5 +1,6 @@
 """Procedural PBR textures written as PNG, and the Blender materials that use them."""
 import os
+import time
 import numpy as np
 import bpy
 from .geo import SWATCHES, ATLAS_H
@@ -18,7 +19,27 @@ SCHEMES = {
     "solid_white": ((0.86, 0.86, 0.84), None, None, "solid"),
     "solid_black": ((0.035, 0.035, 0.04), None, None, "solid"),
     "solid_red": ((0.55, 0.025, 0.03), None, None, "solid"),
+    # invented companies, lettered on the doors and sleeper
+    "co_windrow": ((0.86, 0.85, 0.80), (0.05, 0.22, 0.12), (0.72, 0.52, 0.12), "sweep"),
+    "co_kestrel": ((0.05, 0.10, 0.24), (0.80, 0.82, 0.84), (0.78, 0.40, 0.06), "retro"),
+    "co_ochre": ((0.70, 0.36, 0.06), (0.88, 0.84, 0.72), (0.25, 0.10, 0.04), "twotone"),
 }
+LETTERING = {  # sleeper name, door lines, colour
+    "co_windrow": ("WINDROW JUNCTION", ("WINDROW JCT", "CATTLE HAULERS", "UNIT 114"), (0.05, 0.22, 0.12)),
+    "co_kestrel": ("KESTREL BUTTE", ("KESTREL BUTTE", "LIVESTOCK LINES", "UNIT 27"), (0.86, 0.87, 0.88)),
+    "co_ochre": ("OCHRE CREEK", ("OCHRE CREEK", "FEED & CATTLE", "UNIT 8"), (0.22, 0.08, 0.03)),
+}
+
+
+def retry(write, tries=6):
+    """Another program (indexer, viewer) can briefly hold an output file open on Windows."""
+    for i in range(tries):
+        try:
+            return write()
+        except RuntimeError:
+            if i == tries - 1:
+                raise
+            time.sleep(0.5 * (i + 1))
 
 
 def save(path, rgb, colorspace="sRGB"):
@@ -31,7 +52,7 @@ def save(path, rgb, colorspace="sRGB"):
     rgba[..., :3] = np.clip(rgb, 0, 1)
     img.pixels.foreach_set(rgba.ravel())
     img.filepath_raw, img.file_format = path, "PNG"
-    img.save()
+    retry(img.save)
     bpy.data.images.remove(img)
 
 
@@ -79,7 +100,57 @@ def mix(rgb, col, mask):
 
 
 # ---------------- cab livery: u follows the cab perimeter, v is height ----------------
-def cab_fields(w=2048, h=1024):
+def text_mask(text, width, max_h, cx, cz, xx, zz):
+    """Coverage of a line of lettering centred on (cx, cz), fitted to width and max_h metres."""
+    cu = bpy.data.curves.new("lettering", "FONT")
+    cu.body, cu.align_x, cu.align_y, cu.offset = text, "CENTER", "CENTER", 0.028
+    ob = bpy.data.objects.new("lettering", cu)
+    bpy.context.scene.collection.objects.link(ob)
+    bpy.context.view_layer.update()
+    me = ob.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
+    me.calc_loop_triangles()
+    v = np.array([p.co[:2] for p in me.vertices], np.float32)
+    tris = [tuple(t.vertices) for t in me.loop_triangles]
+    v -= (v.min(0) + v.max(0)) / 2
+    v *= min(width / np.ptp(v[:, 0]), max_h / np.ptp(v[:, 1]))
+    out = np.zeros(xx.shape, bool)
+    for t in tris:
+        (ax, ay), (bx, by), (dx, dy) = v[list(t)] + (cx, cz)
+        i0, i1 = np.searchsorted(xx[0], (min(ax, bx, dx), max(ax, bx, dx)))
+        j0, j1 = np.searchsorted(zz[:, 0], (min(ay, by, dy), max(ay, by, dy)))
+        X, Z = xx[j0:j1, i0:i1], zz[j0:j1, i0:i1]
+        e = [(bx - ax) * (Z - ay) - (by - ay) * (X - ax), (dx - bx) * (Z - by) - (dy - by) * (X - bx),
+             (ax - dx) * (Z - dy) - (ay - dy) * (X - dx)]
+        out[j0:j1, i0:i1] |= (np.minimum.reduce(e) >= 0) | (np.maximum.reduce(e) <= 0)
+    bpy.data.objects.remove(ob)
+    bpy.data.curves.remove(cu)
+    return out
+
+
+def lettering(rgb, scheme, x, y, z):
+    """Both sides read left to right: along -x on the left side, along +x on the right."""
+    if scheme not in LETTERING:
+        return rgb
+    name, door, col = LETTERING[scheme]
+    for s in (1, -1):
+        cols = np.where(y[0] * s > T.HW - 1e-4)[0]
+        a, b = cols[0], cols[-1] + 1
+        xx, zz = -s * x[:, a:b], z[:, a:b]  # increases with the column on either side
+        assert np.all(np.diff(xx[0]) >= 0) or np.all(np.diff(xx[0]) <= 0)
+        flip = xx[0, 0] > xx[0, -1]
+        if flip:
+            xx = xx[:, ::-1]
+        m = text_mask(name, 0.98, 0.16, -s * -2.16, 2.28, xx, zz)
+        for line, cz, hh in zip(door, (2.005, 1.93, 1.87), (0.07, 0.05, 0.035)):
+            m |= text_mask(line, 0.56, hh, -s * -0.72, cz, xx, zz)
+        if flip:
+            m = m[:, ::-1]
+        part = rgb[:, a:b]
+        part[m] = col
+    return rgb
+
+
+def cab_fields(w=4096, h=1024):
     o = T.cab_outline(0)
     s = np.array(T.outline_s(o))
     u = (np.arange(w) + 0.5) / w * s[-1]
@@ -100,16 +171,17 @@ def cab_seams(x, y, z):
         return np.maximum(v, np.maximum(band(z - z0, t), band(z - z1, t)) * inx) * side
 
     clear = np.hypot(x - T.ARCH_C[0], z - T.ARCH_C[1]) > T.ARCH_R + 0.03
-    seam = np.maximum(seam, rect(T.DOOR_X[0], T.DOOR_X[1], 1.36, 3.08, 0.007) * clear)
-    seam = np.maximum(seam, rect(-2.55, -1.85, 1.40, 2.02, 0.006))       # baggage door
-    seam = np.maximum(seam, band(x + 1.62, 0.006) * side)                 # cab / sleeper joint
-    seam = np.maximum(seam, band(np.abs(y) - 0.47, 0.005) * front * (z < 2.27))
-    seam = np.maximum(seam, band(z - 2.27, 0.005) * front * (np.abs(y) < 0.47))
+    seam = np.maximum(seam, rect(T.DOOR_X[0], T.DOOR_X[1], *T.DOOR_Z, 0.007) * clear)
+    seam = np.maximum(seam, rect(*T.BAGGAGE, 0.006))                 # baggage door
+    seam = np.maximum(seam, band(x + 1.21, 0.006) * side * (z > 1.4))                 # cab / sleeper joint
+    seam = np.maximum(seam, band(np.abs(y) - 0.90, 0.005) * front * (z < 2.14))
+    seam = np.maximum(seam, band(z - 1.51, 0.005) * front * (np.abs(y) > 0.40))
+    seam = np.maximum(seam, band(z - 1.40, 0.005) * side)
     rivet = np.zeros_like(x)
     along = np.where(front > 0, y, x)
-    for zr in (2.305, 3.11, 1.04):
+    for zr in (2.155, 2.83, 1.43, 0.99):
         rivet = np.maximum(rivet, np.clip((0.009 - np.hypot(np.mod(along, 0.08) - 0.04, z - zr)) / 0.004, 0, 1))
-    for xr in (-1.66, -2.88):
+    for xr in (-1.24, -2.45, -2.73):
         rivet = np.maximum(rivet, np.clip((0.009 - np.hypot(x - xr, np.mod(z, 0.08) - 0.04)) / 0.004, 0, 1) * side)
     return seam, rivet
 
@@ -120,24 +192,25 @@ def paint(scheme, x, y, z):
     front, ay = x > T.CAB_FRONT - T.RF, np.abs(y)
     if style == "sweep":  # level on the sides, diving toward the grille on the face
         t = np.clip((ay - 0.42) / 0.6, 0, 1)
-        zc = np.where(front, 1.12 + 0.70 * np.sin(t * np.pi / 2) ** 1.3, 1.82)
+        zc = np.where(front, 0.98 + 0.70 * np.sin(t * np.pi / 2) ** 1.3, 1.68)
         show = np.where(front & (ay < 0.41), 0, 1)
         # the band is measured across its slope so it keeps its width on the steep part
         slope = np.where(front, 1.9 * np.cos(t * np.pi / 2), 0)
         d = (z - zc) / np.sqrt(1 + slope ** 2)
         rgb = mix(rgb, stripe, band(d, 0.095) * show)
         rgb = mix(rgb, accent, band(d - 0.135, 0.010) * show)
-        rgb = mix(rgb, stripe, band(z - 2.325, 0.04))
-        wedge = (~front) & (ay > T.HW - 0.03) & (z > 2.365) & (x > -2.2 - (z - 2.365) * -0.35) & (x < -1.45)
+        rgb = mix(rgb, stripe, band(z - 2.15, 0.035))
+        wedge = (~front) & (ay > T.HW - 0.03) & (z > 2.19) & (x > -2.12 + (z - 2.19) * 0.35) & (x < -1.32)
+        wedge &= scheme not in LETTERING
         rgb = mix(rgb, stripe, wedge.astype(np.float32))
     elif style == "retro":
-        rise = np.clip((-x - 1.75) * 0.9, 0, 0.7)
-        for zc, hh, col in ((2.02, 0.085, stripe), (1.85, 0.05, accent), (1.75, 0.025, stripe)):
+        rise = np.clip((-x - 1.28) * 0.9, 0, 0 if scheme in LETTERING else 0.7)
+        for zc, hh, col in ((1.66, 0.085, stripe), (1.49, 0.05, accent), (1.39, 0.025, stripe)):
             rgb = mix(rgb, col, band(z - zc - rise, hh))
     elif style == "twotone":
-        rgb = mix(rgb, stripe, np.clip((z - 2.24) / 0.005 + 0.5, 0, 1))
-        rgb = mix(rgb, accent, band(z - 2.21, 0.025))
-        rgb = mix(rgb, stripe, band(z - 1.52, 0.04))
+        rgb = mix(rgb, stripe, np.clip((z - 2.10) / 0.005 + 0.5, 0, 1))
+        rgb = mix(rgb, accent, band(z - 2.07, 0.025))
+        rgb = mix(rgb, stripe, band(z - 1.40, 0.04))
     return rgb
 
 
@@ -145,12 +218,11 @@ def cab_textures(out):
     x, y, z = cab_fields()
     seam, rivet = cab_seams(x, y, z)
     save(os.path.join(out, "cab_normal.png"), normal_from_height(rivet * 1.3 - seam * 2.0, 1.0), "Non-Color")
-    save(os.path.join(out, "cab_ao.png"), (1 - seam * 0.55) * (1 - 0.3 * np.clip((1.3 - z) / 0.3, 0, 1)), "Non-Color")
     extra = 0.7 * np.exp(-((np.hypot(x - T.ARCH_C[0], z - T.ARCH_C[1]) - T.ARCH_R) / 0.28) ** 2)
     extra = extra + np.clip((T.CAB_BACK + 0.9 - x) / 0.9, 0, 1) * np.clip((2.2 - z) / 1.2, 0, 1) * 0.35
     jobs = [(s, "clean") for s in SCHEMES] + [("redwhite_sweep", w) for w in WEATHER if w != "clean"]
     for scheme, weather in jobs:
-        rgb = paint(scheme, x, y, z) * (1 - seam * 0.65)[..., None]
+        rgb = lettering(paint(scheme, x, y, z), scheme, x, y, z) * (1 - seam * 0.65)[..., None]
         rough = np.full(x.shape, 0.24, np.float32)
         if weather != "clean":
             rgb, rough = grime(rgb, rough, WEATHER[weather], z, extra, 11, weather == "aged")
@@ -214,7 +286,7 @@ def generate(out):
 
 
 # ---------------- materials ----------------
-def material(name, tex_dir, base=None, rough=None, metal=None, normal=None, emit=None, color=(0.8, 0.8, 0.8), r=0.5, alpha=1.0):
+def material(name, tex_dir, base=None, rough=None, metal=None, normal=None, emit=None, color=(0.8, 0.8, 0.8), r=0.5, alpha=1.0, ao=False):
     mat = bpy.data.materials.new(name)
     mat.use_nodes = True
     nt = mat.node_tree
@@ -233,6 +305,12 @@ def material(name, tex_dir, base=None, rough=None, metal=None, normal=None, emit
                              (metal, "Metallic", "Non-Color"), (emit, "Emission Color", "sRGB")):
         if file:
             nt.links.new(tex(file, cs), bsdf.inputs[socket])
+    if ao and base:  # render preview only: FBX keeps the plain texture link plus the "ao" vertex colours
+        attr, mul = nt.nodes.new("ShaderNodeVertexColor"), nt.nodes.new("ShaderNodeVectorMath")
+        attr.layer_name, mul.operation = "ao", "MULTIPLY"
+        nt.links.new(bsdf.inputs["Base Color"].links[0].from_socket, mul.inputs[0])
+        nt.links.new(attr.outputs["Color"], mul.inputs[1])
+        nt.links.new(mul.outputs[0], bsdf.inputs["Base Color"])
     if emit:
         bsdf.inputs["Emission Strength"].default_value = 1.0
     if normal:
@@ -242,14 +320,14 @@ def material(name, tex_dir, base=None, rough=None, metal=None, normal=None, emit
     return mat
 
 
-def materials(tex_dir, scheme="redwhite_sweep", weather="clean"):
+def materials(tex_dir, scheme="redwhite_sweep", weather="clean", ao=False):
     out = {
-        "atlas": material("R8_atlas", tex_dir, f"atlas_{weather}.png", f"atlas_{weather}_rough.png", "atlas_metal.png", emit="atlas_emit.png"),
-        "cab": material("R8_cab_paint", tex_dir, f"cab_{scheme}_{weather}.png", f"cab_{scheme}_{weather}_rough.png", normal="cab_normal.png"),
+        "atlas": material("R8_atlas", tex_dir, f"atlas_{weather}.png", f"atlas_{weather}_rough.png", "atlas_metal.png", emit="atlas_emit.png", ao=ao),
+        "cab": material("R8_cab_paint", tex_dir, f"cab_{scheme}_{weather}.png", f"cab_{scheme}_{weather}_rough.png", normal="cab_normal.png", ao=ao),
         "glass": material("R8_glass", tex_dir, color=(0.02, 0.03, 0.035), r=0.04, alpha=0.5),
     }
     for kind, tag in (("wilson", "alu_w"), ("merritt", "alu_m")):
         a = f"alu_{kind}"
-        out[tag] = material(f"R8_{kind}_alu", tex_dir, f"{a}_{weather}.png", f"{a}_{weather}_rough.png", f"{a}_metal.png", f"{a}_normal.png")
-        out["punch_" + kind] = material(f"R8_{kind}_punch", tex_dir, f"punch_{kind}_{weather}.png", f"{a}_{weather}_rough.png", f"{a}_metal.png")
+        out[tag] = material(f"R8_{kind}_alu", tex_dir, f"{a}_{weather}.png", f"{a}_{weather}_rough.png", f"{a}_metal.png", f"{a}_normal.png", ao=ao)
+        out["punch_" + kind] = material(f"R8_{kind}_punch", tex_dir, f"punch_{kind}_{weather}.png", f"{a}_{weather}_rough.png", f"{a}_metal.png", ao=ao)
     return out

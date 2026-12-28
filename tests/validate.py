@@ -74,6 +74,8 @@ def check(path, name, lod, cat):
             fails.append(f"{o.name}: scale {tuple(round(s, 4) for s in scale)}")
         if not o.data.uv_layers:
             fails.append(f"{o.name}: no UV map")
+        if "ao" not in o.data.color_attributes:
+            fails.append(f"{o.name}: no ao vertex colours")
         if not o.data.materials or any(m is None for m in o.data.materials):
             fails.append(f"{o.name}: missing material")
     r["degenerate_faces"], r["duplicate_faces"] = degenerate, dup
@@ -129,7 +131,7 @@ def clearances():
             if t["category"] != "trucks" or r["category"] != "trailers":
                 continue
             ti, ri = t["info"], r["info"]
-            cab = ti["cab_back_x"] - 0.30 - ti["fifth_wheel_x"]          # stacks sit behind the cab
+            cab = ti["cab_back_x"] - 0.36 - ti["fifth_wheel_x"]          # stacks sit behind the cab
             frame = math.hypot(ti["fifth_wheel_x"] - ti["frame_end_x"], 1.25)
             nose = max(math.hypot(ri["kingpin_x"], 1.295), -ri["kingpin_x"] + (0.32 if "wilson" in rn else 0.03))
             out[f"{tn}+{rn}"] = {"nose_to_cab": round(cab - nose, 2),

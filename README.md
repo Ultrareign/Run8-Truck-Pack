@@ -2,7 +2,8 @@
 
 Original American semi-truck and trailer models, generated with Blender Python and exported as FBX.
 
-**Status:** first milestone. Peterbilt 362, Wilson-style and Merritt-style livestock trailers.
+**Status:** second version of the first milestone. Peterbilt 362 (sleeper and day cab), Wilson-style and
+Merritt-style livestock trailers.
 Not tested in Run 8; see [compatibility findings](research/run8-compatibility/findings.md).
 Progress and known gaps are in [PROGRESS.md](PROGRESS.md).
 
@@ -37,17 +38,22 @@ blender -b --factory-startup -P blender/scripts/build.py -- textures export rend
 blender -b --factory-startup -P tests/validate.py -- trucks
 blender -b --factory-startup -P tests/validate.py -- trailers
 blender -b --factory-startup -P tests/validate.py -- combos
+blender -b --factory-startup -P tests/proportions.py
+blender -b --factory-startup -P tests/performance.py
 blender -b --factory-startup -P tools/catalog.py
 ```
 
-Add `only=pete362` (or `wilson53`, `merritt53`, `combos`, `paint`, `lods`) to `render` to do part of it.
-Truck options are the `wheelbase`, `tandem` and `roof` arguments of `truck362.build`.
+Add `only=pete362` (or `wilson53`, `merritt53`, `combos`, `paint`, `lods`) to `render`, or an asset name
+or `combos` to `export`, to do part of it.
+Truck options are the `wheelbase`, `tandem`, `roof` and `day` arguments of `truck362.build`.
 
 ## Conventions
 
 - Metres, Y-up FBX. Blender source faces -Y.
 - Origin on the ground directly below the fifth wheel or kingpin, so a truck and trailer placed at the
   same point are coupled.
+- Each mesh has an `ao` vertex-colour layer. Multiply it into the base colour if the engine supports it.
+- Side sheets are single-sided; render them double-sided.
 - Wheels, rear door and landing gear are separate objects with their own pivots.
 
 Manufacturer names describe what the models depict. No logos are included, and this is not affiliated

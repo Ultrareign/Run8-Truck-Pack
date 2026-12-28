@@ -5,27 +5,33 @@
   "forward": "-Y in Blender; FBX is Y-up",
   "origin": "ground, directly below the coupling point",
   "lods": {
-    "0": 20482,
-    "1": 6478,
-    "2": 1556,
-    "3": 808
+    "0": 23406,
+    "1": 6566,
+    "2": 1742,
+    "3": 844
   },
   "size_m": {
-    "width": 3.118,
-    "length": 6.738,
-    "height": 4.0
+    "width": 3.128,
+    "length": 6.082,
+    "height": 3.72
   },
   "info": {
-    "fifth_wheel_x": -5.5304,
+    "fifth_wheel_x": -4.8704,
     "coupling_z": 1.2446,
     "wheelbase_m": 4.47,
-    "cab_back_x": -2.994,
-    "frame_end_x": -6.6804,
+    "cab_back_x": -1.3716,
+    "frame_end_x": -6.0203999999999995,
     "axles_x": [
-      -1.36,
-      -5.8304
+      -0.7,
+      -5.1704
     ],
     "tandem": false,
-    "roof": "flat"
+    "roof": "raised",
+    "cab": "day",
+    "air_socket": [
+      -1.4016,
+      0,
+      1.62
+    ]
   }
 }

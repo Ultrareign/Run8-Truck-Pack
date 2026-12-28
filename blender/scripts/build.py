@@ -13,7 +13,8 @@ from mathutils import Vector, Matrix
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
-from r8 import tex, truck362, trailer  # noqa: E402
+from mathutils.bvhtree import BVHTree  # noqa: E402
+from r8 import geo, tex, truck362, trailer  # noqa: E402
 
 TEX = os.path.join(ROOT, "textures", "materials")
 ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
@@ -32,14 +33,16 @@ ASSETS = {
 VARIANTS = {
     "pete362_flattop": ("trucks", lambda lod: truck362.build(lod, roof="flat")),
     "pete362_long": ("trucks", lambda lod: truck362.build(lod, wheelbase="long")),
-    "pete362_short_single": ("trucks", lambda lod: truck362.build(lod, wheelbase="short", tandem=False, roof="flat")),
+    "pete362_short_single": ("trucks", lambda lod: truck362.build(lod, wheelbase="short", tandem=False, day=True)),
+    "pete362_daycab": ("trucks", lambda lod: truck362.build(lod, wheelbase="short", day=True)),
+    "merritt53_tandem": ("trailers", lambda lod: trailer.build("merritt", lod, spread=False)),
     "wilson53_spread": ("trailers", lambda lod: trailer.build("wilson", lod, spread=True)),
 }
 
 
-def reset(scheme="redwhite_sweep", weather="clean"):
+def reset(scheme="redwhite_sweep", weather="clean", ao=False):
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    return tex.materials(TEX, scheme, weather)
+    return tex.materials(TEX, scheme, weather, ao)
 
 
 def make(name, lod, mats, coll=None):
@@ -62,19 +65,68 @@ def make(name, lod, mats, coll=None):
     pivot.location = (0, 0, info["coupling_z"])
     coll.objects.link(pivot)
     pivot.parent = root
+    bake_ao([o for o in root.children if o.type == "MESH"])
     return root, info
+
+
+def bake_ao(objs, rays=14, reach=0.6):
+    """Store short-range ambient occlusion as an "ao" vertex-colour layer."""
+    verts, polys = [], []
+    for o in objs:
+        k, mat = len(verts), Matrix.Translation(o.location)
+        verts += [mat @ v.co for v in o.data.vertices]
+        polys += [[i + k for i in p.vertices] for p in o.data.polygons]
+    bvh = BVHTree.FromPolygons(verts, polys)
+    golden = math.pi * (3 - math.sqrt(5))
+    dirs = [(math.sqrt(u) * math.cos(i * golden), math.sqrt(u) * math.sin(i * golden), math.sqrt(1 - u))
+            for i, u in ((i, (i + 0.5) / rays) for i in range(rays))]
+    for o in objs:
+        me, cache = o.data, {}
+        col = me.color_attributes.new("ao", "BYTE_COLOR", "CORNER")
+        out = []
+        for p in me.polygons:
+            n = p.normal
+            t = n.orthogonal().normalized()
+            b = n.cross(t)
+            key_n = tuple(round(c, 1) for c in n)
+            for vi in p.vertices:
+                key = (vi, key_n)
+                if key not in cache:
+                    co = me.vertices[vi].co
+                    q = co + (p.center - co) * 0.06 + n * 0.006 + o.location
+                    open_ = 0.0
+                    for dx, dy, dz in dirs:
+                        hit = bvh.ray_cast(q, t * dx + b * dy + n * dz, reach)
+                        open_ += 1 if hit[0] is None else (hit[3] / reach) * 0.7
+                    cache[key] = 0.45 + 0.55 * open_ / rays
+                a = cache[key]
+                out += (a, a, a, 1.0)
+        col.data.foreach_set("color", out)
 
 
 def combo(truck, trl, mats, lod=0, angle=0.0):
     top = bpy.data.objects.new(f"{truck}_{trl}", None)
     bpy.context.scene.collection.objects.link(top)
-    a, _ = make(truck, lod, mats)
-    b, _ = make(trl, lod, mats)
+    a, ta = make(truck, lod, mats)
+    b, tb = make(trl, lod, mats)
     a.parent = b.parent = top
     b.rotation_euler.z = math.radians(angle)
     for o in b.children:  # legs are wound up when coupled
         if "landing_gear" in o.name:
             o.location.z += 0.26
+    for o in list(a.children):  # parked air lines give way to connected ones
+        if "air_lines" in o.name:
+            bpy.data.objects.remove(o)
+    p, q = Vector(ta["air_socket"]), Vector(tb["air_socket"])
+    p.x -= ta["fifth_wheel_x"]
+    q.x -= tb["kingpin_x"]
+    q = Matrix.Rotation(math.radians(angle), 3, "Z") @ q
+    lines = geo.Mesh("air_lines_connected")
+    truck362.airline(lines, p, q, 0.30)
+    ob = lines.to_object(mats, bpy.context.scene.collection)
+    ob.data.transform(Matrix.Rotation(-math.pi / 2, 4, "Z"))
+    ob.parent = top
+    bake_ao([ob])
     return top
 
 
@@ -127,7 +179,7 @@ def studio(samples):
     nt.links.new(co.outputs["Generated"], sep.inputs[0])
     nt.links.new(sep.outputs["Z"], ramp.inputs["Fac"])
     els = ramp.color_ramp.elements
-    els[0].position, els[0].color = 0.0, (0.16, 0.145, 0.12, 1)
+    els[0].position, els[0].color = 0.0, (0.42, 0.44, 0.45, 1)
     els[1].position, els[1].color = 0.6, (0.22, 0.38, 0.66, 1)
     els.new(0.03).color = (0.70, 0.76, 0.82, 1)
     nt.links.new(ramp.outputs["Color"], bg.inputs["Color"])
@@ -185,23 +237,25 @@ def shoot(root, path, view, ground, res=(1400, 900)):
     r = bpy.context.scene.render
     r.resolution_x, r.resolution_y = res
     r.filepath = path
-    bpy.ops.render.render(write_still=True)
+    tex.retry(lambda: bpy.ops.render.render(write_still=True))
     bpy.data.objects.remove(ob)
 
 
 def preview():
     out = os.path.join(ROOT, "renders", "preview")
-    for name in filter(wanted, ASSETS):
-        mats = reset()
+    for name in filter(wanted, (*ASSETS, "pete362_daycab")):
+        mats = reset(ao=True)
         ground = studio(32)
         root, _ = make(name, 0, mats)
         print(name, "LOD0 tris", triangles(root))
-        for view in (("front34", "front", "left") if name == "pete362" else ("front34", "right")):
+        for view in (("front34", "front", "left") if "pete" in name else ("front34", "right")):
             shoot(root, os.path.join(out, f"{name}_{view}.png"), view, ground, (1100, 750))
 
 
 def export():
     for name, (cat, _) in {**ASSETS, **VARIANTS}.items():
+        if not wanted(name):
+            continue
         mats = reset()
         entry, roots = {"lods": {}}, []
         for lod in range(4):
@@ -229,7 +283,7 @@ def export():
             json.dump({"name": name, "category": cat, "units": "metres", "forward": "-Y in Blender; FBX is Y-up",
                        "origin": "ground, directly below the coupling point", **entry, "info": info}, f, indent=2)
         print("EXPORTED", name, entry["lods"], entry["size_m"])
-    for trl in ("wilson53", "merritt53"):
+    for trl in ("wilson53", "merritt53") if wanted("combos") else ():
         for suffix, angle in (("", 0), ("_articulated", 32)):
             top = combo("pete362", trl, reset(), 0, angle)
             export_fbx(top, os.path.join(ROOT, "exports", "combinations", f"pete362_{trl}{suffix}.fbx"))
@@ -238,26 +292,26 @@ def export():
 def render():
     out = os.path.join(ROOT, "renders")
     for name in filter(wanted, ASSETS):
-        mats = reset()
+        mats = reset(ao=True)
         ground = studio(32)
         root, _ = make(name, 0, mats)
         for view in VIEWS:
             shoot(root, os.path.join(out, name, f"{view}.png"), view, ground)
     for trl in ("wilson53", "merritt53") if wanted("combos") else ():
-        mats = reset()
+        mats = reset(ao=True)
         ground = studio(48)
         top = combo("pete362", trl, mats)
         for view in ("front34", "left"):
             shoot(top, os.path.join(out, "combinations", f"pete362_{trl}_{view}.png"), view, ground, (1800, 900))
     jobs = [("liveries", s, "clean") for s in tex.SCHEMES] + [("weathering", "redwhite_sweep", w) for w in tex.WEATHER]
     for folder, scheme, weather in jobs if wanted("paint") else ():
-        mats = reset(scheme, weather)
+        mats = reset(scheme, weather, True)
         ground = studio(24)
         root, _ = make("pete362", 0, mats)
         shoot(root, os.path.join(out, folder, f"{scheme if folder == 'liveries' else weather}.png"), "front34", ground, (800, 600))
     for name in ASSETS if wanted("lods") else ():
         for lod in range(1, 4):
-            mats = reset()
+            mats = reset(ao=True)
             ground = studio(24)
             root, _ = make(name, lod, mats)
             shoot(root, os.path.join(out, "lods", f"{name}_LOD{lod}.png"), "front34", ground, (800, 600))

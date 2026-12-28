@@ -1,8 +1,8 @@
 {
  "merritt53_LOD0": {
-  "tris": 43020,
+  "tris": 44964,
   "size_m": [
-   2.769,
+   2.755,
    16.254,
    4.156
   ],
@@ -54,7 +54,7 @@
   "warnings": []
  },
  "merritt53_LOD1": {
-  "tris": 5276,
+  "tris": 5288,
   "size_m": [
    2.745,
    16.244,
@@ -111,11 +111,11 @@
   "backface_ratio": 0.0,
   "fails": [],
   "warnings": [
-   "under the target range: 5276 < 10000"
+   "under the target range: 5288 < 10000"
   ]
  },
  "merritt53_LOD2": {
-  "tris": 1048,
+  "tris": 1064,
   "size_m": [
    2.641,
    16.186,
@@ -172,11 +172,246 @@
   "backface_ratio": 0.0,
   "fails": [],
   "warnings": [
-   "under the target range: 1048 < 3000"
+   "under the target range: 1064 < 3000"
   ]
  },
  "merritt53_LOD3": {
-  "tris": 580,
+  "tris": 596,
+  "size_m": [
+   2.641,
+   16.186,
+   4.15
+  ],
+  "materials": [
+   "R8_atlas",
+   "R8_merritt_alu",
+   "R8_merritt_punch"
+  ],
+  "draw_calls": 9,
+  "degenerate_faces": 0,
+  "duplicate_faces": 0,
+  "textures": {
+   "alu_merritt_clean.png": [
+    4096,
+    1024
+   ],
+   "alu_merritt_clean_rough.png": [
+    4096,
+    1024
+   ],
+   "alu_merritt_metal.png": [
+    8,
+    8
+   ],
+   "alu_merritt_normal.png": [
+    4096,
+    1024
+   ],
+   "atlas_clean.png": [
+    512,
+    512
+   ],
+   "atlas_clean_rough.png": [
+    512,
+    512
+   ],
+   "atlas_emit.png": [
+    512,
+    512
+   ],
+   "atlas_metal.png": [
+    512,
+    512
+   ],
+   "punch_merritt_clean.png": [
+    4096,
+    1024
+   ]
+  },
+  "lowest_z": -0.0,
+  "wheels": 4,
+  "backface_ratio": 0.0,
+  "fails": [],
+  "warnings": []
+ },
+ "merritt53_tandem_LOD0": {
+  "tris": 44964,
+  "size_m": [
+   2.755,
+   16.254,
+   4.156
+  ],
+  "materials": [
+   "R8_atlas",
+   "R8_merritt_alu"
+  ],
+  "draw_calls": 12,
+  "degenerate_faces": 0,
+  "duplicate_faces": 0,
+  "textures": {
+   "alu_merritt_clean.png": [
+    4096,
+    1024
+   ],
+   "alu_merritt_clean_rough.png": [
+    4096,
+    1024
+   ],
+   "alu_merritt_metal.png": [
+    8,
+    8
+   ],
+   "alu_merritt_normal.png": [
+    4096,
+    1024
+   ],
+   "atlas_clean.png": [
+    512,
+    512
+   ],
+   "atlas_clean_rough.png": [
+    512,
+    512
+   ],
+   "atlas_emit.png": [
+    512,
+    512
+   ],
+   "atlas_metal.png": [
+    512,
+    512
+   ]
+  },
+  "lowest_z": -0.0,
+  "wheels": 8,
+  "backface_ratio": 0.0,
+  "fails": [],
+  "warnings": []
+ },
+ "merritt53_tandem_LOD1": {
+  "tris": 5288,
+  "size_m": [
+   2.745,
+   16.244,
+   4.15
+  ],
+  "materials": [
+   "R8_atlas",
+   "R8_merritt_alu",
+   "R8_merritt_punch"
+  ],
+  "draw_calls": 13,
+  "degenerate_faces": 0,
+  "duplicate_faces": 0,
+  "textures": {
+   "alu_merritt_clean.png": [
+    4096,
+    1024
+   ],
+   "alu_merritt_clean_rough.png": [
+    4096,
+    1024
+   ],
+   "alu_merritt_metal.png": [
+    8,
+    8
+   ],
+   "alu_merritt_normal.png": [
+    4096,
+    1024
+   ],
+   "atlas_clean.png": [
+    512,
+    512
+   ],
+   "atlas_clean_rough.png": [
+    512,
+    512
+   ],
+   "atlas_emit.png": [
+    512,
+    512
+   ],
+   "atlas_metal.png": [
+    512,
+    512
+   ],
+   "punch_merritt_clean.png": [
+    4096,
+    1024
+   ]
+  },
+  "lowest_z": -0.0,
+  "wheels": 8,
+  "backface_ratio": 0.0,
+  "fails": [],
+  "warnings": [
+   "under the target range: 5288 < 10000"
+  ]
+ },
+ "merritt53_tandem_LOD2": {
+  "tris": 1064,
+  "size_m": [
+   2.641,
+   16.186,
+   4.15
+  ],
+  "materials": [
+   "R8_atlas",
+   "R8_merritt_alu",
+   "R8_merritt_punch"
+  ],
+  "draw_calls": 13,
+  "degenerate_faces": 0,
+  "duplicate_faces": 0,
+  "textures": {
+   "alu_merritt_clean.png": [
+    4096,
+    1024
+   ],
+   "alu_merritt_clean_rough.png": [
+    4096,
+    1024
+   ],
+   "alu_merritt_metal.png": [
+    8,
+    8
+   ],
+   "alu_merritt_normal.png": [
+    4096,
+    1024
+   ],
+   "atlas_clean.png": [
+    512,
+    512
+   ],
+   "atlas_clean_rough.png": [
+    512,
+    512
+   ],
+   "atlas_emit.png": [
+    512,
+    512
+   ],
+   "atlas_metal.png": [
+    512,
+    512
+   ],
+   "punch_merritt_clean.png": [
+    4096,
+    1024
+   ]
+  },
+  "lowest_z": -0.0,
+  "wheels": 8,
+  "backface_ratio": 0.0,
+  "fails": [],
+  "warnings": [
+   "under the target range: 1064 < 3000"
+  ]
+ },
+ "merritt53_tandem_LOD3": {
+  "tris": 596,
   "size_m": [
    2.641,
    16.186,
@@ -235,9 +470,9 @@
   "warnings": []
  },
  "wilson53_LOD0": {
-  "tris": 44064,
+  "tris": 44164,
   "size_m": [
-   2.769,
+   2.755,
    16.519,
    4.106
   ],
@@ -284,12 +519,12 @@
   },
   "lowest_z": -0.0,
   "wheels": 8,
-  "backface_ratio": 0.022,
+  "backface_ratio": 0.024,
   "fails": [],
   "warnings": []
  },
  "wilson53_LOD1": {
-  "tris": 5480,
+  "tris": 5664,
   "size_m": [
    2.745,
    16.514,
@@ -346,11 +581,11 @@
   "backface_ratio": 0.016,
   "fails": [],
   "warnings": [
-   "under the target range: 5480 < 10000"
+   "under the target range: 5664 < 10000"
   ]
  },
  "wilson53_LOD2": {
-  "tris": 972,
+  "tris": 1012,
   "size_m": [
    2.611,
    16.162,
@@ -407,11 +642,11 @@
   "backface_ratio": 0.0,
   "fails": [],
   "warnings": [
-   "under the target range: 972 < 3000"
+   "under the target range: 1012 < 3000"
   ]
  },
  "wilson53_LOD3": {
-  "tris": 488,
+  "tris": 528,
   "size_m": [
    2.611,
    16.162,
@@ -467,14 +702,12 @@
   "wheels": 4,
   "backface_ratio": 0.0,
   "fails": [],
-  "warnings": [
-   "under the target range: 488 < 500"
-  ]
+  "warnings": []
  },
  "wilson53_spread_LOD0": {
-  "tris": 44064,
+  "tris": 44164,
   "size_m": [
-   2.769,
+   2.755,
    16.519,
    4.106
   ],
@@ -521,12 +754,12 @@
   },
   "lowest_z": -0.0,
   "wheels": 8,
-  "backface_ratio": 0.022,
+  "backface_ratio": 0.024,
   "fails": [],
   "warnings": []
  },
  "wilson53_spread_LOD1": {
-  "tris": 5480,
+  "tris": 5664,
   "size_m": [
    2.745,
    16.514,
@@ -583,11 +816,11 @@
   "backface_ratio": 0.016,
   "fails": [],
   "warnings": [
-   "under the target range: 5480 < 10000"
+   "under the target range: 5664 < 10000"
   ]
  },
  "wilson53_spread_LOD2": {
-  "tris": 972,
+  "tris": 1012,
   "size_m": [
    2.611,
    16.162,
@@ -644,11 +877,11 @@
   "backface_ratio": 0.0,
   "fails": [],
   "warnings": [
-   "under the target range: 972 < 3000"
+   "under the target range: 1012 < 3000"
   ]
  },
  "wilson53_spread_LOD3": {
-  "tris": 488,
+  "tris": 528,
   "size_m": [
    2.611,
    16.162,
@@ -704,8 +937,6 @@
   "wheels": 4,
   "backface_ratio": 0.0,
   "fails": [],
-  "warnings": [
-   "under the target range: 488 < 500"
-  ]
+  "warnings": []
  }
 }

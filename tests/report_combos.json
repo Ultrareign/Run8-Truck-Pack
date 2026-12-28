@@ -1,9 +1,9 @@
 {
  "pete362_merritt53": {
-  "tris": 69306,
+  "tris": 76084,
   "size_m": [
-   3.118,
-   21.742,
+   3.128,
+   21.086,
    4.156
   ],
   "materials": [
@@ -12,7 +12,7 @@
    "R8_glass",
    "R8_merritt_alu"
   ],
-  "draw_calls": 26,
+  "draw_calls": 27,
   "degenerate_faces": 0,
   "duplicate_faces": 0,
   "textures": {
@@ -49,15 +49,15 @@
     512
    ],
    "cab_normal.png": [
-    2048,
+    4096,
     1024
    ],
    "cab_redwhite_sweep_clean.png": [
-    2048,
+    4096,
     1024
    ],
    "cab_redwhite_sweep_clean_rough.png": [
-    2048,
+    4096,
     1024
    ]
   },
@@ -68,10 +68,10 @@
   "warnings": []
  },
  "pete362_merritt53_articulated": {
-  "tris": 69306,
+  "tris": 76084,
   "size_m": [
-   10.819,
-   20.044,
+   10.824,
+   19.388,
    4.156
   ],
   "materials": [
@@ -80,7 +80,7 @@
    "R8_glass",
    "R8_merritt_alu"
   ],
-  "draw_calls": 26,
+  "draw_calls": 27,
   "degenerate_faces": 0,
   "duplicate_faces": 0,
   "textures": {
@@ -117,29 +117,29 @@
     512
    ],
    "cab_normal.png": [
-    2048,
+    4096,
     1024
    ],
    "cab_redwhite_sweep_clean.png": [
-    2048,
+    4096,
     1024
    ],
    "cab_redwhite_sweep_clean_rough.png": [
-    2048,
+    4096,
     1024
    ]
   },
   "lowest_z": -0.0,
   "wheels": 18,
-  "backface_ratio": 0.048,
+  "backface_ratio": 0.058,
   "fails": [],
   "warnings": []
  },
  "pete362_wilson53": {
-  "tris": 70350,
+  "tris": 75284,
   "size_m": [
-   3.118,
-   21.742,
+   3.128,
+   21.086,
    4.106
   ],
   "materials": [
@@ -148,7 +148,7 @@
    "R8_glass",
    "R8_wilson_alu"
   ],
-  "draw_calls": 26,
+  "draw_calls": 27,
   "degenerate_faces": 0,
   "duplicate_faces": 0,
   "textures": {
@@ -185,29 +185,29 @@
     512
    ],
    "cab_normal.png": [
-    2048,
+    4096,
     1024
    ],
    "cab_redwhite_sweep_clean.png": [
-    2048,
+    4096,
     1024
    ],
    "cab_redwhite_sweep_clean_rough.png": [
-    2048,
+    4096,
     1024
    ]
   },
   "lowest_z": -0.0,
   "wheels": 18,
-  "backface_ratio": 0.008,
+  "backface_ratio": 0.012,
   "fails": [],
   "warnings": []
  },
  "pete362_wilson53_articulated": {
-  "tris": 70350,
+  "tris": 75284,
   "size_m": [
-   10.819,
-   20.044,
+   10.824,
+   19.404,
    4.106
   ],
   "materials": [
@@ -216,7 +216,7 @@
    "R8_glass",
    "R8_wilson_alu"
   ],
-  "draw_calls": 26,
+  "draw_calls": 27,
   "degenerate_faces": 0,
   "duplicate_faces": 0,
   "textures": {
@@ -253,83 +253,123 @@
     512
    ],
    "cab_normal.png": [
-    2048,
+    4096,
     1024
    ],
    "cab_redwhite_sweep_clean.png": [
-    2048,
+    4096,
     1024
    ],
    "cab_redwhite_sweep_clean_rough.png": [
-    2048,
+    4096,
     1024
    ]
   },
   "lowest_z": -0.0,
   "wheels": 18,
-  "backface_ratio": 0.053,
+  "backface_ratio": 0.058,
   "fails": [],
   "warnings": []
  },
  "clearance": {
   "pete362+merritt53": {
-   "nose_to_cab": 1.5,
-   "frame_to_neck": 0.53,
+   "nose_to_cab": 0.98,
+   "frame_to_neck": 0.28,
+   "coupling_gap": 0.0
+  },
+  "pete362+merritt53_tandem": {
+   "nose_to_cab": 0.98,
+   "frame_to_neck": 0.28,
    "coupling_gap": 0.0
   },
   "pete362+wilson53": {
-   "nose_to_cab": 1.5,
-   "frame_to_neck": 0.53,
+   "nose_to_cab": 0.98,
+   "frame_to_neck": 0.13,
    "coupling_gap": 0.0
   },
   "pete362+wilson53_spread": {
-   "nose_to_cab": 1.5,
-   "frame_to_neck": 0.53,
+   "nose_to_cab": 0.98,
+   "frame_to_neck": 0.13,
+   "coupling_gap": 0.0
+  },
+  "pete362_daycab+merritt53": {
+   "nose_to_cab": 1.69,
+   "frame_to_neck": 0.28,
+   "coupling_gap": 0.0
+  },
+  "pete362_daycab+merritt53_tandem": {
+   "nose_to_cab": 1.69,
+   "frame_to_neck": 0.28,
+   "coupling_gap": 0.0
+  },
+  "pete362_daycab+wilson53": {
+   "nose_to_cab": 1.69,
+   "frame_to_neck": 0.13,
+   "coupling_gap": 0.0
+  },
+  "pete362_daycab+wilson53_spread": {
+   "nose_to_cab": 1.69,
+   "frame_to_neck": 0.13,
    "coupling_gap": 0.0
   },
   "pete362_flattop+merritt53": {
-   "nose_to_cab": 1.5,
-   "frame_to_neck": 0.53,
+   "nose_to_cab": 0.98,
+   "frame_to_neck": 0.28,
+   "coupling_gap": 0.0
+  },
+  "pete362_flattop+merritt53_tandem": {
+   "nose_to_cab": 0.98,
+   "frame_to_neck": 0.28,
    "coupling_gap": 0.0
   },
   "pete362_flattop+wilson53": {
-   "nose_to_cab": 1.5,
-   "frame_to_neck": 0.53,
+   "nose_to_cab": 0.98,
+   "frame_to_neck": 0.13,
    "coupling_gap": 0.0
   },
   "pete362_flattop+wilson53_spread": {
-   "nose_to_cab": 1.5,
-   "frame_to_neck": 0.53,
+   "nose_to_cab": 0.98,
+   "frame_to_neck": 0.13,
    "coupling_gap": 0.0
   },
   "pete362_long+merritt53": {
-   "nose_to_cab": 1.9,
-   "frame_to_neck": 0.53,
+   "nose_to_cab": 1.38,
+   "frame_to_neck": 0.28,
+   "coupling_gap": 0.0
+  },
+  "pete362_long+merritt53_tandem": {
+   "nose_to_cab": 1.38,
+   "frame_to_neck": 0.28,
    "coupling_gap": 0.0
   },
   "pete362_long+wilson53": {
-   "nose_to_cab": 1.9,
-   "frame_to_neck": 0.53,
+   "nose_to_cab": 1.38,
+   "frame_to_neck": 0.13,
    "coupling_gap": 0.0
   },
   "pete362_long+wilson53_spread": {
-   "nose_to_cab": 1.9,
-   "frame_to_neck": 0.53,
+   "nose_to_cab": 1.38,
+   "frame_to_neck": 0.13,
    "coupling_gap": 0.0
   },
   "pete362_short_single+merritt53": {
-   "nose_to_cab": 0.73,
-   "frame_to_neck": 0.99,
+   "nose_to_cab": 1.64,
+   "frame_to_neck": 0.74,
+   "coupling_gap": 0.0
+  },
+  "pete362_short_single+merritt53_tandem": {
+   "nose_to_cab": 1.64,
+   "frame_to_neck": 0.74,
    "coupling_gap": 0.0
   },
   "pete362_short_single+wilson53": {
-   "nose_to_cab": 0.73,
-   "frame_to_neck": 0.99,
+   "nose_to_cab": 1.64,
+   "frame_to_neck": 0.59,
    "coupling_gap": 0.0
   },
   "pete362_short_single+wilson53_spread": {
-   "nose_to_cab": 0.73,
-   "frame_to_neck": 0.99,
+   "nose_to_cab": 1.64,
+   "frame_to_neck": 0.59,
    "coupling_gap": 0.0
   }
  }
