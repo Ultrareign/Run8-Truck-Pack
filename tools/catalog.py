@@ -41,7 +41,7 @@ def sheet(name, files, cols, step=2):
     print("SHEET", name)
 
 
-ASSETS = ("pete362", "pete359", "pete379", "wilson53", "merritt53")
+ASSETS = ("pete362", "pete359", "pete379", "kw900", "wilson53", "merritt53")
 for a in ASSETS:
     sheet(a, [f"{a}/{v}.png" for v in VIEWS], 2)
 sheet("lods", [f"lods/{a}_LOD{i}.png" for a in ASSETS for i in (1, 2, 3)], 3)
@@ -49,7 +49,7 @@ p = os.path.join(R, "trailer_liveries")
 if os.path.isdir(p):
     names = ("bare", "white", "red", "blue", "co_windrow", "co_kestrel", "co_ochre")
     sheet("trailer_liveries", [f"trailer_liveries/{a}_{n}.png" for n in names for a in ("wilson53", "merritt53")], 4)
-for d in ("liveries", "weathering", "liveries_359", "weathering_359", "liveries_379", "weathering_379"):
+for d in ("liveries", "weathering", "liveries_359", "weathering_359", "liveries_379", "weathering_379", "liveries_w900", "weathering_w900"):
     p = os.path.join(R, d)
     if os.path.isdir(p):
         order = sorted(os.listdir(p)) if d.startswith("liveries") else [f"{w}.png" for w in ("clean", "light", "working", "grime", "aged")]

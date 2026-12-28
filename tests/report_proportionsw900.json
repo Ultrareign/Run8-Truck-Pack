@@ -1,0 +1,57 @@
+{
+ "W900L_bumper_to_back_of_cab_in": {
+  "model": 130.1,
+  "reference": 130.1,
+  "error": 0.0
+ },
+ "W900L_bumper_to_steer_axle_in": {
+  "model": 30.0,
+  "reference": 30.0,
+  "error": 0.0
+ },
+ "W900L_roof_above_frame_bottom_in": {
+  "model": 82.335,
+  "reference": 82.0,
+  "error": 0.0041
+ },
+ "W900L_cab_width_in": {
+  "model": 71.806,
+  "reference": 72.2,
+  "error": -0.0055
+ },
+ "W900L_width_over_mirrors_in": {
+  "model": 112.756,
+  "reference": 113.0,
+  "error": -0.0022
+ },
+ "W900L_bumper_width_in": {
+  "model": 94.904,
+  "reference": 95.0,
+  "error": -0.001
+ },
+ "W900L_drive_tyres_width_in": {
+  "model": 99.016,
+  "reference": 98.5,
+  "error": 0.0052
+ },
+ "W900L_sleeper_width_in": {
+  "model": 90.4,
+  "reference": 90.4,
+  "error": 0.0
+ },
+ "W900B_bumper_to_steer_axle_in": {
+  "model": 35.0,
+  "reference": 35.0,
+  "error": -0.0
+ },
+ "W900B_shell_to_steer_axle_in": {
+  "model": 31.082,
+  "reference": 31.5,
+  "error": -0.0133
+ },
+ "W900B_axle_to_back_of_62in_sleeper_in": {
+  "model": 142.551,
+  "reference": 142.0,
+  "error": 0.0039
+ }
+}

@@ -14,7 +14,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 from mathutils.bvhtree import BVHTree  # noqa: E402
-from r8 import geo, tex, truck359, truck362, truck379, trailer  # noqa: E402
+from r8 import geo, tex, truck359, truck362, truck379, truckw900, trailer  # noqa: E402
 
 TEX = os.path.join(ROOT, "textures", "materials")
 ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
@@ -26,19 +26,24 @@ def wanted(key):
 
 
 COMBOS = (("pete362", "wilson53"), ("pete362", "merritt53"), ("pete359", "wilson53"), ("pete359_exhd", "merritt53"),
-          ("pete379", "merritt53"), ("pete379_short", "wilson53"))
+          ("pete379", "merritt53"), ("pete379_short", "wilson53"),
+          ("kw900", "wilson53"), ("kw900_short", "merritt53"))
 ASSETS = {
     "pete362": ("trucks", lambda lod: truck362.build(lod)),
     "pete359": ("trucks", lambda lod: truck359.build(lod)),
     "pete379": ("trucks", lambda lod: truck379.build(lod)),
+    "kw900": ("trucks", lambda lod: truckw900.build(lod)),
     "wilson53": ("trailers", lambda lod: trailer.build("wilson", lod)),
     "merritt53": ("trailers", lambda lod: trailer.build("merritt", lod)),
 }
+PAINTED = {"359": "pete359", "379": "pete379", "w900": "kw900"}   # livery sheets besides the 362
 VARIANTS = {
     "pete359_exhd": ("trucks", lambda lod: truck359.build(lod, "exhd")),
     "pete359_daycab": ("trucks", lambda lod: truck359.build(lod, "daycab")),
     "pete379_short": ("trucks", lambda lod: truck379.build(lod, "short")),
     "pete379_daycab": ("trucks", lambda lod: truck379.build(lod, "daycab")),
+    "kw900_short": ("trucks", lambda lod: truckw900.build(lod, "short")),
+    "kw900_daycab": ("trucks", lambda lod: truckw900.build(lod, "daycab")),
     "pete362_flattop": ("trucks", lambda lod: truck362.build(lod, roof="flat")),
     "pete362_long": ("trucks", lambda lod: truck362.build(lod, wheelbase="long")),
     "pete362_short_single": ("trucks", lambda lod: truck362.build(lod, wheelbase="short", tandem=False, day=True)),
@@ -251,12 +256,13 @@ def shoot(root, path, view, ground, res=(1400, 900)):
 
 def preview():
     out = os.path.join(ROOT, "renders", "preview")
-    for name in filter(wanted, (*ASSETS, "pete362_daycab", "pete359_exhd", "pete359_daycab", "pete379_short", "pete379_daycab")):
+    for name in filter(wanted, (*ASSETS, "pete362_daycab", "pete359_exhd", "pete359_daycab", "pete379_short", "pete379_daycab",
+                                 "kw900_short", "kw900_daycab")):
         mats = reset(ao=True)
         ground = studio(32)
         root, _ = make(name, 0, mats)
         print(name, "LOD0 tris", triangles(root))
-        for view in (("front34", "rear34", "front", "left") if "pete" in name else ("front34", "right")):
+        for view in (("front34", "rear34", "front", "left") if {**ASSETS, **VARIANTS}[name][0] == "trucks" else ("front34", "right")):
             shoot(root, os.path.join(out, f"{name}_{view}.png"), view, ground, (1100, 750))
 
 
@@ -312,10 +318,10 @@ def render():
         for view in ("front34", "left"):
             shoot(top, os.path.join(out, "combinations", f"{trk}_{trl}_{view}.png"), view, ground, (1800, 900))
     jobs = [("liveries", s, "clean") for s in tex.SCHEMES] + [("weathering", "redwhite_sweep", w) for w in tex.WEATHER]
-    for num, folder, scheme, weather in [(n, *j) for n in ("359", "379") if wanted("paint" + n) for j in jobs]:
+    for num, folder, scheme, weather in [(n, *j) for n in PAINTED if wanted("paint" + n) for j in jobs]:
         mats = reset(scheme, weather, True)
         ground = studio(24)
-        root, _ = make("pete" + num, 0, mats)
+        root, _ = make(PAINTED[num], 0, mats)
         shoot(root, os.path.join(out, f"{folder}_{num}", f"{scheme if folder == 'liveries' else weather}.png"), "front34", ground, (800, 600))
     for folder, scheme, weather in jobs if wanted("paint") else ():
         mats = reset(scheme, weather, True)

@@ -145,16 +145,16 @@ def cab(m, xb, lod, wy=0.70, WS=WS, flat_wipers=False):
         m.tube([cab_pt(xb, 1.405, 0, z) for z in WS], 0.022, 6, "chrome")                      # centre pillar
 
 
-def visor(m, xb, lod, wy=0.70):
+def visor(m, xb, lod, wy=0.70, row=None, zs=(2.655, 2.62, 2.56), pt=cab_pt):
     if lod == 3:
         return
-    row = [(1.12, 0.80), (1.21, 0.80), (1.262, wy), (1.33, 0.38), (1.40, 0.0)]
+    row = list(row or [(1.12, 0.80), (1.21, 0.80), (1.262, wy), (1.33, 0.38), (1.40, 0.0)])
     row += [(c, -y) for c, y in reversed(row[:-1])]
     rings = []
-    for z, out in ((2.655, 0.015), (2.62, 0.09), (2.56, 0.17)):
+    for z, out in zip(zs, (0.015, 0.09, 0.17)):
         ring = []
         for i, (c, y) in enumerate(row):
-            p = cab_pt(xb, c, y, z)
+            p = pt(xb, c, y, z)
             f = 0.15 if i in (0, len(row) - 1) else 1.0
             ring.append((p[0] + out * f, p[1] * 1.03, p[2]))
         rings.append(ring)
@@ -362,7 +362,7 @@ def lamps(m, lod):
             m.tube(smooth([(-0.10, s * 0.68, 1.06), (-0.11, s * 0.80, 1.10), (-0.13, y, 1.12), (-0.13, y, 1.19)], 3 if hi else 1), 0.024, 7 if hi else 4, "chrome")
 
 
-def bumper(m, lod):
+def bumper(m, lod, rise=0.09):
     if lod == 3:
         m.box((-0.04, 0, 0.58), (0.08, 2.4, 0.42), "chrome")
         return
@@ -372,7 +372,7 @@ def bumper(m, lod):
     k = len(row)
 
     def lo(y):
-        return 0.36 + 0.09 * max(0.0, abs(y) - 0.85) / 0.365
+        return 0.36 + rise * max(0.0, abs(y) - 0.85) / 0.365
     prof = [(-0.05, 0.0), (-0.012, 0.004), (0.0, 0.03), (0.0, None), (-0.012, None), (-0.05, None)]
     rings = []
     for j, (d, e) in enumerate(prof):
@@ -490,7 +490,8 @@ def chassis(m, lines, st, lod):
     P.frame_rails(m, -0.25, end, 0.90, lod)
     n = [22, 14, 8, 5][lod]
     sx, sy = xb + 0.165, 1.045
-    t0 = xb - 0.03 - st["tank"] / 2
+    t0 = xb - st.get("tank_gap", 0.03) - st["tank"] / 2
+    step_c, step_l = st.get("step", (0.64, 0.70))     # centre ahead of the back of the cab, length
     for s in (-1, 1):
         P.fuel_tank(m, t0, s, lod, st["tank"], 0.31, 0.68, 0.86)
         m.cyl((sx, s * sy, 1.11), (sx, s * sy, 2.40), 0.118, n, "chrome")
@@ -500,9 +501,9 @@ def chassis(m, lines, st, lod):
             m.tube(smooth(tip, [4, 2, 1][lod]), 0.0645, n, "chrome")
         else:
             m.cyl((sx, s * sy, 2.40), (sx, s * sy, top), 0.064, n, "chrome")
-        m.box((xb + 0.64, s * 0.86, 0.63), (0.70, 0.46, 0.42), "alu", 0.012 if hi else 0)   # battery / tool box step
+        m.box((xb + step_c, s * 0.86, 0.63), (step_l, 0.46, 0.42), "alu", 0.012 if hi else 0)   # battery / tool box step
         if lod < 3:
-            m.box((xb + 0.64, s * 1.12, 0.43), (0.70, 0.12, 0.03), "alu", 0.006 if hi else 0)
+            m.box((xb + step_c, s * 1.12, 0.43), (step_l, 0.12, 0.03), "alu", 0.006 if hi else 0)
     if lod == 3:
         return rears, fw_x, end
     P.axle_beam(m, -AXLE, lod)
@@ -530,9 +531,10 @@ def chassis(m, lines, st, lod):
             for z in (0.40, 0.76):
                 m.box((t0, s * 1.165, z), (0.34, 0.09, 0.03), "alu", 0.006 if hi else 0)
         if hi:
-            for i in range(8):  # tread ribs on the step
-                m.box((xb + 0.36 + i * 0.08, s * 0.86, 0.843), (0.022, 0.43, 0.008), "steel")
-                m.box((xb + 0.36 + i * 0.08, s * 1.12, 0.448), (0.022, 0.10, 0.008), "steel")
+            for i in range(round(step_l / 0.08) - 1):  # tread ribs on the step
+                rib = xb + step_c - step_l / 2 + 0.07 + i * 0.08
+                m.box((rib, s * 0.86, 0.843), (0.022, 0.43, 0.008), "steel")
+                m.box((rib, s * 1.12, 0.448), (0.022, 0.10, 0.008), "steel")
             for col in range(6):  # perforated heat shield
                 a = math.radians(-62 + col * 25) if s > 0 else math.radians(180 + 62 - col * 25)
                 a += math.radians(90 if s > 0 else 90)

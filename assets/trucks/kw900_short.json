@@ -1,0 +1,39 @@
+{
+  "name": "kw900_short",
+  "category": "trucks",
+  "units": "metres",
+  "forward": "-Y in Blender; FBX is Y-up",
+  "origin": "ground, directly below the coupling point",
+  "lods": {
+    "0": 44176,
+    "1": 16968,
+    "2": 6602,
+    "3": 1126
+  },
+  "size_m": {
+    "width": 2.864,
+    "length": 8.169,
+    "height": 3.867
+  },
+  "info": {
+    "fifth_wheel_x": -6.429,
+    "coupling_z": 1.2446,
+    "wheelbase_m": 5.79,
+    "cab_back_x": -4.4958,
+    "frame_end_x": -8.109,
+    "axles_x": [
+      -0.889,
+      -6.019,
+      -7.339
+    ],
+    "tandem": true,
+    "cab": "sleeper",
+    "bbc_m": 3.175,
+    "sleeper_m": 1.321,
+    "air_socket": [
+      -4.5508,
+      0,
+      1.62
+    ]
+  }
+}

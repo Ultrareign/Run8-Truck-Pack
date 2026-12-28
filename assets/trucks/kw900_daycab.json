@@ -1,0 +1,39 @@
+{
+  "name": "kw900_daycab",
+  "category": "trucks",
+  "units": "metres",
+  "forward": "-Y in Blender; FBX is Y-up",
+  "origin": "ground, directly below the coupling point",
+  "lods": {
+    "0": 41172,
+    "1": 15468,
+    "2": 6382,
+    "3": 1046
+  },
+  "size_m": {
+    "width": 2.864,
+    "length": 7.802,
+    "height": 3.867
+  },
+  "info": {
+    "fifth_wheel_x": -6.061999999999999,
+    "coupling_z": 1.2446,
+    "wheelbase_m": 5.55,
+    "cab_back_x": -3.30454,
+    "frame_end_x": -7.741999999999999,
+    "axles_x": [
+      -0.762,
+      -5.651999999999999,
+      -6.9719999999999995
+    ],
+    "tandem": true,
+    "cab": "day",
+    "bbc_m": 3.305,
+    "sleeper_m": 0.0,
+    "air_socket": [
+      -3.35954,
+      0,
+      1.62
+    ]
+  }
+}

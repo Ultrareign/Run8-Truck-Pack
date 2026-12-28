@@ -8,6 +8,7 @@ from .geo import SWATCHES, ATLAS_H
 from . import truck362 as T
 from . import truck359 as C
 from . import truck379 as D
+from . import truckw900 as K
 from . import trailer as TR
 
 DIRT = np.array([0.40, 0.33, 0.25], np.float32)
@@ -318,7 +319,7 @@ def nose_textures(out, kind, w=2048, h=1024):
         save(os.path.join(out, f"nose_{kind}_{scheme}_metal.png"), metal[:8, :8] if metal.std() == 0 else metal, "Non-Color")
 
 
-# ---------------- 359 and 379 livery: side projection, left side in the upper half ----------------
+# ---------------- long-nose livery (359, 379, W900): side projection, left side in the upper half ----------------
 def paint_conventional(scheme, c, z, wedge_top):
     base, stripe, accent, style = SCHEMES[scheme]
     rgb = np.ones((*c.shape, 3), np.float32) * np.array(base, np.float32)
@@ -351,11 +352,11 @@ def conventional_textures(out, C, key, w=4096, h=1024):
     t, (d0, d1), (e0, e1) = 0.007, C.DOOR, C.DOOR_Z
     inc, inz = (c > d0 - t) & (c < d1 + t), (z > e0 - t) & (z < e1 + t)
     seam = np.maximum(np.maximum(band(c - d0, t), band(c - d1, t)) * inz, np.maximum(band(z - e0, t), band(z - e1, t)) * inc)
-    seam = np.maximum(seam, band(c - 1.27, 0.006) * (z > 1.1) * (z < 2.04))
+    seam = np.maximum(seam, band(c - getattr(C, "COWL", 1.27), 0.006) * (z > 1.1) * (z < 2.04))
     dot = lambda a, b: np.clip((0.009 - np.hypot(np.mod(a, 0.08) - 0.04, b)) / 0.004, 0, 1)
     for zr, a, b in C.RIVETS:
         rivet = np.maximum(rivet, dot(c, z - zr) * (c > a) * (c < b))
-    for cr in (1.33, 0.22, -0.05):
+    for cr in getattr(C, "RIVET_COLS", (1.33, 0.22, -0.05)):
         rivet = np.maximum(rivet, dot(z, c - cr) * (z > 1.2) * (z < 2.0))
     n = normal_from_height(rivet * 1.3 - seam * 2.0, 1.0)
     # the right half runs the other way along the truck, so rebuild its slopes from the flipped relief
@@ -417,7 +418,7 @@ def alu_textures(out, kind, w=4096, h=1024):
         save(os.path.join(out, f"punch_{kind}_{weather}.png"), c * np.where(hole, 0.12, 1.0)[..., None])
 
 
-CONVENTIONAL = ((C, "cab359"), (D, "cab379"))
+CONVENTIONAL = ((C, "cab359"), (D, "cab379"), (K, "cabw900"))
 
 
 def generate(out):
