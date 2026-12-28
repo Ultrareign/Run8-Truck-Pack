@@ -1,0 +1,255 @@
+"""Procedural PBR textures written as PNG, and the Blender materials that use them."""
+import os
+import numpy as np
+import bpy
+from .geo import SWATCHES, ATLAS_H
+from . import truck362 as T
+from . import trailer as TR
+
+DIRT = np.array([0.40, 0.33, 0.25], np.float32)
+WEATHER = {"clean": 0.0, "light": 0.2, "working": 0.42, "grime": 0.8, "aged": 0.55}
+
+# base, stripe, accent (sRGB), style
+SCHEMES = {
+    "redwhite_sweep": ((0.86, 0.86, 0.83), (0.62, 0.03, 0.05), (0.10, 0.02, 0.02), "sweep"),
+    "burgundy_cream": ((0.30, 0.03, 0.07), (0.86, 0.79, 0.60), (0.72, 0.55, 0.20), "sweep"),
+    "blue_retro": ((0.04, 0.09, 0.27), (0.86, 0.86, 0.84), (0.90, 0.45, 0.05), "retro"),
+    "green_twotone": ((0.04, 0.18, 0.10), (0.84, 0.78, 0.58), (0.70, 0.55, 0.18), "twotone"),
+    "solid_white": ((0.86, 0.86, 0.84), None, None, "solid"),
+    "solid_black": ((0.035, 0.035, 0.04), None, None, "solid"),
+    "solid_red": ((0.55, 0.025, 0.03), None, None, "solid"),
+}
+
+
+def save(path, rgb, colorspace="sRGB"):
+    if rgb.ndim == 2:
+        rgb = np.dstack([rgb] * 3)
+    h, w, _ = rgb.shape
+    img = bpy.data.images.new(os.path.basename(path), w, h, alpha=False)
+    img.colorspace_settings.name = colorspace
+    rgba = np.ones((h, w, 4), np.float32)
+    rgba[..., :3] = np.clip(rgb, 0, 1)
+    img.pixels.foreach_set(rgba.ravel())
+    img.filepath_raw, img.file_format = path, "PNG"
+    img.save()
+    bpy.data.images.remove(img)
+
+
+def noise(h, w, cell, seed):
+    rng = np.random.default_rng(seed)
+    g = rng.random((h // cell + 2, w // cell + 2)).astype(np.float32)
+    y, x = np.arange(h) / cell, np.arange(w) / cell
+    yi, xi = y.astype(int), x.astype(int)
+    fy, fx = (y - yi)[:, None], (x - xi)[None, :]
+    a = g[yi][:, xi] * (1 - fx) + g[yi][:, xi + 1] * fx
+    b = g[yi + 1][:, xi] * (1 - fx) + g[yi + 1][:, xi + 1] * fx
+    return (a * (1 - fy) + b * fy).astype(np.float32)
+
+
+def normal_from_height(height, strength):
+    gy, gx = np.gradient(height)
+    n = np.dstack((-gx * strength, -gy * strength, np.ones_like(height)))
+    return n / np.linalg.norm(n, axis=2, keepdims=True) * 0.5 + 0.5
+
+
+def grime(rgb, rough, amount, z, extra, seed, aged=False):
+    """Road film builds from the bottom and behind the wheels; faint streaks run downward."""
+    h, w = z.shape
+    low = np.clip((2.3 - z) / 1.7, 0, 1) ** 1.5
+    d = (low + extra) * (0.5 + 0.8 * noise(h, w, 48, seed)) * amount * 1.1 + amount * 0.10
+    d += np.repeat((noise(1, w, 6, seed + 2) - 0.6).clip(0), h, 0) * amount * 0.4
+    d = np.clip(d, 0, 0.9)
+    rgb = rgb * (1 - d[..., None]) + DIRT * d[..., None]
+    rough = rough + (0.92 - rough) * d
+    if aged:  # chalked paint, plus rust bleeding along the lower edges
+        fade = (0.28 * noise(h, w, 90, seed + 3))[..., None]
+        rgb = rgb * (1 - fade) + (rgb.mean(axis=2, keepdims=True) * 0.6 + 0.3) * fade
+        rust = np.clip((noise(h, w, 9, seed + 4) - 0.68) * 4, 0, 1) * np.clip((1.7 - z) / 0.7, 0, 1)
+        rgb = rgb * (1 - rust[..., None]) + np.array([0.28, 0.12, 0.04], np.float32) * rust[..., None]
+        rough = np.maximum(rough, 0.45)
+    return rgb, rough
+
+
+def band(d, half):
+    return np.clip((half - np.abs(d)) / 0.005 + 0.5, 0, 1).astype(np.float32)
+
+
+def mix(rgb, col, mask):
+    return rgb * (1 - mask[..., None]) + np.array(col, np.float32) * mask[..., None]
+
+
+# ---------------- cab livery: u follows the cab perimeter, v is height ----------------
+def cab_fields(w=2048, h=1024):
+    o = T.cab_outline(0)
+    s = np.array(T.outline_s(o))
+    u = (np.arange(w) + 0.5) / w * s[-1]
+    x, y = np.interp(u, s, [p[0] for p in o]), np.interp(u, s, [p[1] for p in o])
+    z = T.Z0 + (np.arange(h) + 0.5) / h * (T.ZROOF - T.Z0)
+    return [a.astype(np.float32) for a in (np.tile(x, (h, 1)), np.tile(y, (h, 1)), np.tile(z[:, None], (1, w)))]
+
+
+def cab_seams(x, y, z):
+    side = (np.abs(y) > T.HW - 0.01).astype(np.float32)
+    front = (x > T.CAB_FRONT - 0.005).astype(np.float32)
+    seam = np.zeros_like(x)
+
+    def rect(x0, x1, z0, z1, t):
+        inx = ((x > x0 - t) & (x < x1 + t)).astype(np.float32)
+        inz = ((z > z0 - t) & (z < z1 + t)).astype(np.float32)
+        v = np.maximum(band(x - x0, t), band(x - x1, t)) * inz
+        return np.maximum(v, np.maximum(band(z - z0, t), band(z - z1, t)) * inx) * side
+
+    clear = np.hypot(x - T.ARCH_C[0], z - T.ARCH_C[1]) > T.ARCH_R + 0.03
+    seam = np.maximum(seam, rect(T.DOOR_X[0], T.DOOR_X[1], 1.36, 3.08, 0.007) * clear)
+    seam = np.maximum(seam, rect(-2.55, -1.85, 1.40, 2.02, 0.006))       # baggage door
+    seam = np.maximum(seam, band(x + 1.62, 0.006) * side)                 # cab / sleeper joint
+    seam = np.maximum(seam, band(np.abs(y) - 0.47, 0.005) * front * (z < 2.27))
+    seam = np.maximum(seam, band(z - 2.27, 0.005) * front * (np.abs(y) < 0.47))
+    rivet = np.zeros_like(x)
+    along = np.where(front > 0, y, x)
+    for zr in (2.305, 3.11, 1.04):
+        rivet = np.maximum(rivet, np.clip((0.009 - np.hypot(np.mod(along, 0.08) - 0.04, z - zr)) / 0.004, 0, 1))
+    for xr in (-1.66, -2.88):
+        rivet = np.maximum(rivet, np.clip((0.009 - np.hypot(x - xr, np.mod(z, 0.08) - 0.04)) / 0.004, 0, 1) * side)
+    return seam, rivet
+
+
+def paint(scheme, x, y, z):
+    base, stripe, accent, style = SCHEMES[scheme]
+    rgb = np.ones((*x.shape, 3), np.float32) * np.array(base, np.float32)
+    front, ay = x > T.CAB_FRONT - T.RF, np.abs(y)
+    if style == "sweep":  # level on the sides, diving toward the grille on the face
+        t = np.clip((ay - 0.42) / 0.6, 0, 1)
+        zc = np.where(front, 1.12 + 0.70 * np.sin(t * np.pi / 2) ** 1.3, 1.82)
+        show = np.where(front & (ay < 0.41), 0, 1)
+        # the band is measured across its slope so it keeps its width on the steep part
+        slope = np.where(front, 1.9 * np.cos(t * np.pi / 2), 0)
+        d = (z - zc) / np.sqrt(1 + slope ** 2)
+        rgb = mix(rgb, stripe, band(d, 0.095) * show)
+        rgb = mix(rgb, accent, band(d - 0.135, 0.010) * show)
+        rgb = mix(rgb, stripe, band(z - 2.325, 0.04))
+        wedge = (~front) & (ay > T.HW - 0.03) & (z > 2.365) & (x > -2.2 - (z - 2.365) * -0.35) & (x < -1.45)
+        rgb = mix(rgb, stripe, wedge.astype(np.float32))
+    elif style == "retro":
+        rise = np.clip((-x - 1.75) * 0.9, 0, 0.7)
+        for zc, hh, col in ((2.02, 0.085, stripe), (1.85, 0.05, accent), (1.75, 0.025, stripe)):
+            rgb = mix(rgb, col, band(z - zc - rise, hh))
+    elif style == "twotone":
+        rgb = mix(rgb, stripe, np.clip((z - 2.24) / 0.005 + 0.5, 0, 1))
+        rgb = mix(rgb, accent, band(z - 2.21, 0.025))
+        rgb = mix(rgb, stripe, band(z - 1.52, 0.04))
+    return rgb
+
+
+def cab_textures(out):
+    x, y, z = cab_fields()
+    seam, rivet = cab_seams(x, y, z)
+    save(os.path.join(out, "cab_normal.png"), normal_from_height(rivet * 1.3 - seam * 2.0, 1.0), "Non-Color")
+    save(os.path.join(out, "cab_ao.png"), (1 - seam * 0.55) * (1 - 0.3 * np.clip((1.3 - z) / 0.3, 0, 1)), "Non-Color")
+    extra = 0.7 * np.exp(-((np.hypot(x - T.ARCH_C[0], z - T.ARCH_C[1]) - T.ARCH_R) / 0.28) ** 2)
+    extra = extra + np.clip((T.CAB_BACK + 0.9 - x) / 0.9, 0, 1) * np.clip((2.2 - z) / 1.2, 0, 1) * 0.35
+    jobs = [(s, "clean") for s in SCHEMES] + [("redwhite_sweep", w) for w in WEATHER if w != "clean"]
+    for scheme, weather in jobs:
+        rgb = paint(scheme, x, y, z) * (1 - seam * 0.65)[..., None]
+        rough = np.full(x.shape, 0.24, np.float32)
+        if weather != "clean":
+            rgb, rough = grime(rgb, rough, WEATHER[weather], z, extra, 11, weather == "aged")
+        save(os.path.join(out, f"cab_{scheme}_{weather}.png"), rgb)
+        save(os.path.join(out, f"cab_{scheme}_{weather}_rough.png"), rough, "Non-Color")
+
+
+# ---------------- swatch atlas: u = material, v = height above ground ----------------
+def atlas_textures(out):
+    w, h, n = 512, 512, len(SWATCHES)
+    idx = np.arange(w) * n // w
+    col = lambda k: np.tile(np.array([np.atleast_1d(s[k]) for s in SWATCHES], np.float32)[idx][None], (h, 1, 1))
+    base, metal, rough, emit = col(1), col(2)[..., 0], col(3)[..., 0], col(4)
+    z = np.tile(((np.arange(h) + 0.5) / h * ATLAS_H)[:, None], (1, w)).astype(np.float32)
+    save(os.path.join(out, "atlas_metal.png"), metal, "Non-Color")
+    save(os.path.join(out, "atlas_emit.png"), base * emit * 0.35)
+    for weather, a in WEATHER.items():
+        rgb, r = base * (0.96 + 0.08 * noise(h, w, 2, 3))[..., None], rough
+        met = metal
+        if a:
+            rgb, r = grime(rgb, r, a, z, 0.0, 23)
+        save(os.path.join(out, f"atlas_{weather}.png"), rgb)
+        save(os.path.join(out, f"atlas_{weather}_rough.png"), r, "Non-Color")
+
+
+# ---------------- trailer aluminium: u = length, v = height ----------------
+def alu_textures(out, kind, w=4096, h=1024):
+    st = TR.STYLES[kind]
+    x = np.tile(-((np.arange(w) + 0.5) / w - 0.002) / 0.996 * TR.L, (h, 1)).astype(np.float32)
+    z = np.tile(((np.arange(h) + 0.5) / h * TR.UV_Z)[:, None], (1, w)).astype(np.float32)
+    tone = (0.76 if kind == "wilson" else 0.68) + 0.08 * (noise(h, w, 160, 31) - 0.5) + 0.03 * (noise(h, w, 3, 32) - 0.5)
+    rivet = np.zeros_like(x)
+    for zr in (0.60, 0.70, 1.28, 1.40, 1.48, 2.58, 2.66, 3.86, 3.96):
+        rivet = np.maximum(rivet, np.clip((0.014 - np.hypot(np.mod(x, 0.08) - 0.04, z - zr)) / 0.007, 0, 1))
+    # opening mask from the same layout the LOD0 mesh uses, plus an embossed rim
+    hole = np.zeros((h, w), bool)
+    for cx, cz, _, _, hw, hh in TR.all_cells(st):
+        i0, i1 = (int((-(cx + k * hw) / TR.L * 0.996 + 0.002) * w) for k in (1, -1))
+        j0, j1 = int((cz - hh) / TR.UV_Z * h), int((cz + hh) / TR.UV_Z * h)
+        sx, sz = x[j0:j1, i0:i1] - cx, z[j0:j1, i0:i1] - cz
+        hole[j0:j1, i0:i1] |= np.hypot(np.maximum(np.abs(sx) - (hw - hh) / 2, 0), sz) < hh / 2
+    rgb0 = np.dstack([tone * 0.995, tone, tone * 1.012]).astype(np.float32) * (1 + 0.1 * rivet)[..., None]
+    save(os.path.join(out, f"alu_{kind}_normal.png"), normal_from_height(rivet * 1.5, 1.0), "Non-Color")
+    save(os.path.join(out, f"alu_{kind}_metal.png"), np.full((8, 8), 0.9, np.float32), "Non-Color")
+    extra = np.clip((-TR.L + 4.4 - x) / 1.0, 0, 1) * np.clip((2.6 - z) / 1.2, 0, 1) * 0.5
+    for weather, a in WEATHER.items():
+        c, r = rgb0, np.full(x.shape, 0.36, np.float32)
+        if a:
+            c, r = grime(c, r, a, z, extra, 41)
+        save(os.path.join(out, f"alu_{kind}_{weather}.png"), c)
+        save(os.path.join(out, f"alu_{kind}_{weather}_rough.png"), r, "Non-Color")
+        save(os.path.join(out, f"punch_{kind}_{weather}.png"), c * np.where(hole, 0.12, 1.0)[..., None])
+
+
+def generate(out):
+    os.makedirs(out, exist_ok=True)
+    cab_textures(out)
+    atlas_textures(out)
+    for kind in ("wilson", "merritt"):
+        alu_textures(out, kind)
+
+
+# ---------------- materials ----------------
+def material(name, tex_dir, base=None, rough=None, metal=None, normal=None, emit=None, color=(0.8, 0.8, 0.8), r=0.5, alpha=1.0):
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
+    nt = mat.node_tree
+    bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
+    bsdf.inputs["Base Color"].default_value = (*color, 1)
+    bsdf.inputs["Roughness"].default_value = r
+    bsdf.inputs["Alpha"].default_value = alpha
+
+    def tex(file, cs):
+        node = nt.nodes.new("ShaderNodeTexImage")
+        node.image = bpy.data.images.load(os.path.join(tex_dir, file), check_existing=True)
+        node.image.colorspace_settings.name = cs
+        return node.outputs["Color"]
+
+    for file, socket, cs in ((base, "Base Color", "sRGB"), (rough, "Roughness", "Non-Color"),
+                             (metal, "Metallic", "Non-Color"), (emit, "Emission Color", "sRGB")):
+        if file:
+            nt.links.new(tex(file, cs), bsdf.inputs[socket])
+    if emit:
+        bsdf.inputs["Emission Strength"].default_value = 1.0
+    if normal:
+        nm = nt.nodes.new("ShaderNodeNormalMap")
+        nt.links.new(tex(normal, "Non-Color"), nm.inputs["Color"])
+        nt.links.new(nm.outputs["Normal"], bsdf.inputs["Normal"])
+    return mat
+
+
+def materials(tex_dir, scheme="redwhite_sweep", weather="clean"):
+    out = {
+        "atlas": material("R8_atlas", tex_dir, f"atlas_{weather}.png", f"atlas_{weather}_rough.png", "atlas_metal.png", emit="atlas_emit.png"),
+        "cab": material("R8_cab_paint", tex_dir, f"cab_{scheme}_{weather}.png", f"cab_{scheme}_{weather}_rough.png", normal="cab_normal.png"),
+        "glass": material("R8_glass", tex_dir, color=(0.02, 0.03, 0.035), r=0.04, alpha=0.5),
+    }
+    for kind, tag in (("wilson", "alu_w"), ("merritt", "alu_m")):
+        a = f"alu_{kind}"
+        out[tag] = material(f"R8_{kind}_alu", tex_dir, f"{a}_{weather}.png", f"{a}_{weather}_rough.png", f"{a}_metal.png", f"{a}_normal.png")
+        out["punch_" + kind] = material(f"R8_{kind}_punch", tex_dir, f"punch_{kind}_{weather}.png", f"{a}_{weather}_rough.png", f"{a}_metal.png")
+    return out

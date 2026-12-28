@@ -1,0 +1,52 @@
+"""blender -b --factory-startup -P tools/catalog.py
+
+Tiles the PNG renders into JPG contact sheets under renders/catalog/.
+"""
+import os
+import bpy
+import numpy as np
+
+R = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "renders")
+VIEWS = ("front34", "rear34", "front", "rear", "left", "right", "top", "underside")
+
+
+def read(path, step):
+    img = bpy.data.images.load(path)
+    w, h = img.size
+    a = np.empty(w * h * 4, np.float32)
+    img.pixels.foreach_get(a)
+    bpy.data.images.remove(img)
+    a = a.reshape(h, w, 4)[: h // step * step, : w // step * step]
+    return a.reshape(h // step, step, w // step, step, 4).mean(axis=(1, 3))
+
+
+def sheet(name, files, cols, step=2):
+    files = [os.path.join(R, f) for f in files]
+    missing = [f for f in files if not os.path.exists(f)]
+    if missing:
+        print("SKIP", name, "missing", missing[0])
+        return
+    tiles = [read(f, step) for f in files]
+    h, w = max(t.shape[0] for t in tiles), max(t.shape[1] for t in tiles)
+    rows = -(-len(tiles) // cols)
+    out = np.ones((rows * h, cols * w, 4), np.float32)
+    for k, t in enumerate(tiles):  # Blender rows run bottom to top
+        r = rows - 1 - k // cols
+        out[r * h: r * h + t.shape[0], (k % cols) * w: (k % cols) * w + t.shape[1]] = t
+    img = bpy.data.images.new(name, cols * w, rows * h)
+    img.pixels.foreach_set(out.ravel())
+    os.makedirs(os.path.join(R, "catalog"), exist_ok=True)
+    img.filepath_raw, img.file_format = os.path.join(R, "catalog", name + ".jpg"), "JPEG"
+    img.save()
+    print("SHEET", name)
+
+
+ASSETS = ("pete362", "wilson53", "merritt53")
+for a in ASSETS:
+    sheet(a, [f"{a}/{v}.png" for v in VIEWS], 2)
+sheet("lods", [f"lods/{a}_LOD{i}.png" for a in ASSETS for i in (1, 2, 3)], 3)
+for d in ("liveries", "weathering"):
+    p = os.path.join(R, d)
+    if os.path.isdir(p):
+        order = sorted(os.listdir(p)) if d == "liveries" else [f"{w}.png" for w in ("clean", "light", "working", "grime", "aged")]
+        sheet(d, [f"{d}/{f}" for f in order], 3)

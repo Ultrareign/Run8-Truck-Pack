@@ -1,0 +1,28 @@
+{
+  "name": "wilson53",
+  "category": "trailers",
+  "units": "metres",
+  "forward": "-Y in Blender; FBX is Y-up",
+  "origin": "ground, directly below the coupling point",
+  "lods": {
+    "0": 44064,
+    "1": 5480,
+    "2": 972,
+    "3": 488
+  },
+  "size_m": {
+    "width": 2.769,
+    "length": 16.519,
+    "height": 4.106
+  },
+  "info": {
+    "kingpin_x": -0.762,
+    "coupling_z": 1.2446,
+    "neck_end_x": -3.45,
+    "axles_x": [
+      -13.3594,
+      -14.604400000000002
+    ],
+    "spread": false
+  }
+}

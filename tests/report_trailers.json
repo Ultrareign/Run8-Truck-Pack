@@ -1,0 +1,711 @@
+{
+ "merritt53_LOD0": {
+  "tris": 43020,
+  "size_m": [
+   2.769,
+   16.254,
+   4.156
+  ],
+  "materials": [
+   "R8_atlas",
+   "R8_merritt_alu"
+  ],
+  "draw_calls": 12,
+  "degenerate_faces": 0,
+  "duplicate_faces": 0,
+  "textures": {
+   "alu_merritt_clean.png": [
+    4096,
+    1024
+   ],
+   "alu_merritt_clean_rough.png": [
+    4096,
+    1024
+   ],
+   "alu_merritt_metal.png": [
+    8,
+    8
+   ],
+   "alu_merritt_normal.png": [
+    4096,
+    1024
+   ],
+   "atlas_clean.png": [
+    512,
+    512
+   ],
+   "atlas_clean_rough.png": [
+    512,
+    512
+   ],
+   "atlas_emit.png": [
+    512,
+    512
+   ],
+   "atlas_metal.png": [
+    512,
+    512
+   ]
+  },
+  "lowest_z": -0.0,
+  "wheels": 8,
+  "backface_ratio": 0.0,
+  "fails": [],
+  "warnings": []
+ },
+ "merritt53_LOD1": {
+  "tris": 5276,
+  "size_m": [
+   2.745,
+   16.244,
+   4.15
+  ],
+  "materials": [
+   "R8_atlas",
+   "R8_merritt_alu",
+   "R8_merritt_punch"
+  ],
+  "draw_calls": 13,
+  "degenerate_faces": 0,
+  "duplicate_faces": 0,
+  "textures": {
+   "alu_merritt_clean.png": [
+    4096,
+    1024
+   ],
+   "alu_merritt_clean_rough.png": [
+    4096,
+    1024
+   ],
+   "alu_merritt_metal.png": [
+    8,
+    8
+   ],
+   "alu_merritt_normal.png": [
+    4096,
+    1024
+   ],
+   "atlas_clean.png": [
+    512,
+    512
+   ],
+   "atlas_clean_rough.png": [
+    512,
+    512
+   ],
+   "atlas_emit.png": [
+    512,
+    512
+   ],
+   "atlas_metal.png": [
+    512,
+    512
+   ],
+   "punch_merritt_clean.png": [
+    4096,
+    1024
+   ]
+  },
+  "lowest_z": -0.0,
+  "wheels": 8,
+  "backface_ratio": 0.0,
+  "fails": [],
+  "warnings": [
+   "under the target range: 5276 < 10000"
+  ]
+ },
+ "merritt53_LOD2": {
+  "tris": 1048,
+  "size_m": [
+   2.641,
+   16.186,
+   4.15
+  ],
+  "materials": [
+   "R8_atlas",
+   "R8_merritt_alu",
+   "R8_merritt_punch"
+  ],
+  "draw_calls": 13,
+  "degenerate_faces": 0,
+  "duplicate_faces": 0,
+  "textures": {
+   "alu_merritt_clean.png": [
+    4096,
+    1024
+   ],
+   "alu_merritt_clean_rough.png": [
+    4096,
+    1024
+   ],
+   "alu_merritt_metal.png": [
+    8,
+    8
+   ],
+   "alu_merritt_normal.png": [
+    4096,
+    1024
+   ],
+   "atlas_clean.png": [
+    512,
+    512
+   ],
+   "atlas_clean_rough.png": [
+    512,
+    512
+   ],
+   "atlas_emit.png": [
+    512,
+    512
+   ],
+   "atlas_metal.png": [
+    512,
+    512
+   ],
+   "punch_merritt_clean.png": [
+    4096,
+    1024
+   ]
+  },
+  "lowest_z": -0.0,
+  "wheels": 8,
+  "backface_ratio": 0.0,
+  "fails": [],
+  "warnings": [
+   "under the target range: 1048 < 3000"
+  ]
+ },
+ "merritt53_LOD3": {
+  "tris": 580,
+  "size_m": [
+   2.641,
+   16.186,
+   4.15
+  ],
+  "materials": [
+   "R8_atlas",
+   "R8_merritt_alu",
+   "R8_merritt_punch"
+  ],
+  "draw_calls": 9,
+  "degenerate_faces": 0,
+  "duplicate_faces": 0,
+  "textures": {
+   "alu_merritt_clean.png": [
+    4096,
+    1024
+   ],
+   "alu_merritt_clean_rough.png": [
+    4096,
+    1024
+   ],
+   "alu_merritt_metal.png": [
+    8,
+    8
+   ],
+   "alu_merritt_normal.png": [
+    4096,
+    1024
+   ],
+   "atlas_clean.png": [
+    512,
+    512
+   ],
+   "atlas_clean_rough.png": [
+    512,
+    512
+   ],
+   "atlas_emit.png": [
+    512,
+    512
+   ],
+   "atlas_metal.png": [
+    512,
+    512
+   ],
+   "punch_merritt_clean.png": [
+    4096,
+    1024
+   ]
+  },
+  "lowest_z": -0.0,
+  "wheels": 4,
+  "backface_ratio": 0.0,
+  "fails": [],
+  "warnings": []
+ },
+ "wilson53_LOD0": {
+  "tris": 44064,
+  "size_m": [
+   2.769,
+   16.519,
+   4.106
+  ],
+  "materials": [
+   "R8_atlas",
+   "R8_wilson_alu"
+  ],
+  "draw_calls": 12,
+  "degenerate_faces": 0,
+  "duplicate_faces": 0,
+  "textures": {
+   "alu_wilson_clean.png": [
+    4096,
+    1024
+   ],
+   "alu_wilson_clean_rough.png": [
+    4096,
+    1024
+   ],
+   "alu_wilson_metal.png": [
+    8,
+    8
+   ],
+   "alu_wilson_normal.png": [
+    4096,
+    1024
+   ],
+   "atlas_clean.png": [
+    512,
+    512
+   ],
+   "atlas_clean_rough.png": [
+    512,
+    512
+   ],
+   "atlas_emit.png": [
+    512,
+    512
+   ],
+   "atlas_metal.png": [
+    512,
+    512
+   ]
+  },
+  "lowest_z": -0.0,
+  "wheels": 8,
+  "backface_ratio": 0.022,
+  "fails": [],
+  "warnings": []
+ },
+ "wilson53_LOD1": {
+  "tris": 5480,
+  "size_m": [
+   2.745,
+   16.514,
+   4.1
+  ],
+  "materials": [
+   "R8_atlas",
+   "R8_wilson_alu",
+   "R8_wilson_punch"
+  ],
+  "draw_calls": 13,
+  "degenerate_faces": 0,
+  "duplicate_faces": 0,
+  "textures": {
+   "alu_wilson_clean.png": [
+    4096,
+    1024
+   ],
+   "alu_wilson_clean_rough.png": [
+    4096,
+    1024
+   ],
+   "alu_wilson_metal.png": [
+    8,
+    8
+   ],
+   "alu_wilson_normal.png": [
+    4096,
+    1024
+   ],
+   "atlas_clean.png": [
+    512,
+    512
+   ],
+   "atlas_clean_rough.png": [
+    512,
+    512
+   ],
+   "atlas_emit.png": [
+    512,
+    512
+   ],
+   "atlas_metal.png": [
+    512,
+    512
+   ],
+   "punch_wilson_clean.png": [
+    4096,
+    1024
+   ]
+  },
+  "lowest_z": -0.0,
+  "wheels": 8,
+  "backface_ratio": 0.016,
+  "fails": [],
+  "warnings": [
+   "under the target range: 5480 < 10000"
+  ]
+ },
+ "wilson53_LOD2": {
+  "tris": 972,
+  "size_m": [
+   2.611,
+   16.162,
+   4.1
+  ],
+  "materials": [
+   "R8_atlas",
+   "R8_wilson_alu",
+   "R8_wilson_punch"
+  ],
+  "draw_calls": 13,
+  "degenerate_faces": 0,
+  "duplicate_faces": 0,
+  "textures": {
+   "alu_wilson_clean.png": [
+    4096,
+    1024
+   ],
+   "alu_wilson_clean_rough.png": [
+    4096,
+    1024
+   ],
+   "alu_wilson_metal.png": [
+    8,
+    8
+   ],
+   "alu_wilson_normal.png": [
+    4096,
+    1024
+   ],
+   "atlas_clean.png": [
+    512,
+    512
+   ],
+   "atlas_clean_rough.png": [
+    512,
+    512
+   ],
+   "atlas_emit.png": [
+    512,
+    512
+   ],
+   "atlas_metal.png": [
+    512,
+    512
+   ],
+   "punch_wilson_clean.png": [
+    4096,
+    1024
+   ]
+  },
+  "lowest_z": -0.0,
+  "wheels": 8,
+  "backface_ratio": 0.0,
+  "fails": [],
+  "warnings": [
+   "under the target range: 972 < 3000"
+  ]
+ },
+ "wilson53_LOD3": {
+  "tris": 488,
+  "size_m": [
+   2.611,
+   16.162,
+   4.1
+  ],
+  "materials": [
+   "R8_atlas",
+   "R8_wilson_alu",
+   "R8_wilson_punch"
+  ],
+  "draw_calls": 9,
+  "degenerate_faces": 0,
+  "duplicate_faces": 0,
+  "textures": {
+   "alu_wilson_clean.png": [
+    4096,
+    1024
+   ],
+   "alu_wilson_clean_rough.png": [
+    4096,
+    1024
+   ],
+   "alu_wilson_metal.png": [
+    8,
+    8
+   ],
+   "alu_wilson_normal.png": [
+    4096,
+    1024
+   ],
+   "atlas_clean.png": [
+    512,
+    512
+   ],
+   "atlas_clean_rough.png": [
+    512,
+    512
+   ],
+   "atlas_emit.png": [
+    512,
+    512
+   ],
+   "atlas_metal.png": [
+    512,
+    512
+   ],
+   "punch_wilson_clean.png": [
+    4096,
+    1024
+   ]
+  },
+  "lowest_z": -0.0,
+  "wheels": 4,
+  "backface_ratio": 0.0,
+  "fails": [],
+  "warnings": [
+   "under the target range: 488 < 500"
+  ]
+ },
+ "wilson53_spread_LOD0": {
+  "tris": 44064,
+  "size_m": [
+   2.769,
+   16.519,
+   4.106
+  ],
+  "materials": [
+   "R8_atlas",
+   "R8_wilson_alu"
+  ],
+  "draw_calls": 12,
+  "degenerate_faces": 0,
+  "duplicate_faces": 0,
+  "textures": {
+   "alu_wilson_clean.png": [
+    4096,
+    1024
+   ],
+   "alu_wilson_clean_rough.png": [
+    4096,
+    1024
+   ],
+   "alu_wilson_metal.png": [
+    8,
+    8
+   ],
+   "alu_wilson_normal.png": [
+    4096,
+    1024
+   ],
+   "atlas_clean.png": [
+    512,
+    512
+   ],
+   "atlas_clean_rough.png": [
+    512,
+    512
+   ],
+   "atlas_emit.png": [
+    512,
+    512
+   ],
+   "atlas_metal.png": [
+    512,
+    512
+   ]
+  },
+  "lowest_z": -0.0,
+  "wheels": 8,
+  "backface_ratio": 0.022,
+  "fails": [],
+  "warnings": []
+ },
+ "wilson53_spread_LOD1": {
+  "tris": 5480,
+  "size_m": [
+   2.745,
+   16.514,
+   4.1
+  ],
+  "materials": [
+   "R8_atlas",
+   "R8_wilson_alu",
+   "R8_wilson_punch"
+  ],
+  "draw_calls": 13,
+  "degenerate_faces": 0,
+  "duplicate_faces": 0,
+  "textures": {
+   "alu_wilson_clean.png": [
+    4096,
+    1024
+   ],
+   "alu_wilson_clean_rough.png": [
+    4096,
+    1024
+   ],
+   "alu_wilson_metal.png": [
+    8,
+    8
+   ],
+   "alu_wilson_normal.png": [
+    4096,
+    1024
+   ],
+   "atlas_clean.png": [
+    512,
+    512
+   ],
+   "atlas_clean_rough.png": [
+    512,
+    512
+   ],
+   "atlas_emit.png": [
+    512,
+    512
+   ],
+   "atlas_metal.png": [
+    512,
+    512
+   ],
+   "punch_wilson_clean.png": [
+    4096,
+    1024
+   ]
+  },
+  "lowest_z": -0.0,
+  "wheels": 8,
+  "backface_ratio": 0.016,
+  "fails": [],
+  "warnings": [
+   "under the target range: 5480 < 10000"
+  ]
+ },
+ "wilson53_spread_LOD2": {
+  "tris": 972,
+  "size_m": [
+   2.611,
+   16.162,
+   4.1
+  ],
+  "materials": [
+   "R8_atlas",
+   "R8_wilson_alu",
+   "R8_wilson_punch"
+  ],
+  "draw_calls": 13,
+  "degenerate_faces": 0,
+  "duplicate_faces": 0,
+  "textures": {
+   "alu_wilson_clean.png": [
+    4096,
+    1024
+   ],
+   "alu_wilson_clean_rough.png": [
+    4096,
+    1024
+   ],
+   "alu_wilson_metal.png": [
+    8,
+    8
+   ],
+   "alu_wilson_normal.png": [
+    4096,
+    1024
+   ],
+   "atlas_clean.png": [
+    512,
+    512
+   ],
+   "atlas_clean_rough.png": [
+    512,
+    512
+   ],
+   "atlas_emit.png": [
+    512,
+    512
+   ],
+   "atlas_metal.png": [
+    512,
+    512
+   ],
+   "punch_wilson_clean.png": [
+    4096,
+    1024
+   ]
+  },
+  "lowest_z": -0.0,
+  "wheels": 8,
+  "backface_ratio": 0.0,
+  "fails": [],
+  "warnings": [
+   "under the target range: 972 < 3000"
+  ]
+ },
+ "wilson53_spread_LOD3": {
+  "tris": 488,
+  "size_m": [
+   2.611,
+   16.162,
+   4.1
+  ],
+  "materials": [
+   "R8_atlas",
+   "R8_wilson_alu",
+   "R8_wilson_punch"
+  ],
+  "draw_calls": 9,
+  "degenerate_faces": 0,
+  "duplicate_faces": 0,
+  "textures": {
+   "alu_wilson_clean.png": [
+    4096,
+    1024
+   ],
+   "alu_wilson_clean_rough.png": [
+    4096,
+    1024
+   ],
+   "alu_wilson_metal.png": [
+    8,
+    8
+   ],
+   "alu_wilson_normal.png": [
+    4096,
+    1024
+   ],
+   "atlas_clean.png": [
+    512,
+    512
+   ],
+   "atlas_clean_rough.png": [
+    512,
+    512
+   ],
+   "atlas_emit.png": [
+    512,
+    512
+   ],
+   "atlas_metal.png": [
+    512,
+    512
+   ],
+   "punch_wilson_clean.png": [
+    4096,
+    1024
+   ]
+  },
+  "lowest_z": -0.0,
+  "wheels": 4,
+  "backface_ratio": 0.0,
+  "fails": [],
+  "warnings": [
+   "under the target range: 488 < 500"
+  ]
+ }
+}
