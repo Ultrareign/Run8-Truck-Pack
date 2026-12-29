@@ -15,7 +15,7 @@ RANGES = (40, 120, 300)   # metres: LOD0 | LOD1 | LOD2 | LOD3
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
 colls, stats = {}, {}
-TRUCKS = ("pete362", "pete359", "pete379", "kw900", "kwk100", "fflb", "macksl")
+TRUCKS = ("pete362", "pete359", "pete379", "kw900", "kwk100", "fflb", "macksl", "ih9670")
 for name in (*TRUCKS, "wilson53", "merritt53"):
     for lod in range(4):
         before = set(bpy.data.objects)

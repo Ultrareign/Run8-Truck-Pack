@@ -1,0 +1,54 @@
+{
+ "bumper_to_back_of_cab": {
+  "model": 1.174,
+  "references": [
+   1.18
+  ],
+  "error": -0.0051
+ },
+ "bumper_to_steer_axle": {
+  "model": 0.311,
+  "references": [
+   0.311
+  ],
+  "error": -0.0002
+ },
+ "roof_height": {
+  "model": 1.236,
+  "references": [
+   1.238
+  ],
+  "error": -0.0018
+ },
+ "windshield_bottom": {
+  "model": 0.912,
+  "references": [
+   0.913
+  ],
+  "error": -0.0014
+ },
+ "windshield_top": {
+  "model": 1.164,
+  "references": [
+   1.174
+  ],
+  "error": -0.0086
+ },
+ "upper_grille_width": {
+  "model": 0.513,
+  "references": [
+   0.498,
+   0.537
+  ],
+  "error": -0.0095
+ },
+ "lamp_panel_width": {
+  "model": 0.872,
+  "references": [
+   0.802,
+   0.885
+  ],
+  "error": 0.0336
+ },
+ "cab_width_m": 2.38
+}

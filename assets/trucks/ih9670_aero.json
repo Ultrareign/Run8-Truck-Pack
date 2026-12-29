@@ -1,0 +1,38 @@
+{
+  "name": "ih9670_aero",
+  "category": "trucks",
+  "units": "metres",
+  "forward": "-Y in Blender; FBX is Y-up",
+  "origin": "ground, directly below the coupling point",
+  "lods": {
+    "0": 32058,
+    "1": 13234,
+    "2": 5524,
+    "3": 988
+  },
+  "size_m": {
+    "width": 3.053,
+    "length": 7.288,
+    "height": 3.66
+  },
+  "info": {
+    "fifth_wheel_x": -5.4684,
+    "coupling_z": 1.2446,
+    "wheelbase_m": 4.978,
+    "cab_back_x": -2.1844,
+    "frame_end_x": -7.2284,
+    "axles_x": [
+      -0.74,
+      -5.0584,
+      -6.3784
+    ],
+    "tandem": true,
+    "roof": "deflector",
+    "cab": "sleeper",
+    "air_socket": [
+      -2.2144,
+      0,
+      1.62
+    ]
+  }
+}

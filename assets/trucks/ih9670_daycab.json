@@ -1,0 +1,38 @@
+{
+  "name": "ih9670_daycab",
+  "category": "trucks",
+  "units": "metres",
+  "forward": "-Y in Blender; FBX is Y-up",
+  "origin": "ground, directly below the coupling point",
+  "lods": {
+    "0": 30168,
+    "1": 12366,
+    "2": 5308,
+    "3": 908
+  },
+  "size_m": {
+    "width": 3.053,
+    "length": 6.526,
+    "height": 3.6
+  },
+  "info": {
+    "fifth_wheel_x": -4.7064,
+    "coupling_z": 1.2446,
+    "wheelbase_m": 4.216,
+    "cab_back_x": -1.7271999999999998,
+    "frame_end_x": -6.4664,
+    "axles_x": [
+      -0.74,
+      -4.2964,
+      -5.6164000000000005
+    ],
+    "tandem": true,
+    "roof": "flat",
+    "cab": "day",
+    "air_socket": [
+      -1.7571999999999999,
+      0,
+      1.62
+    ]
+  }
+}

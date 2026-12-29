@@ -257,7 +257,7 @@ def aerodyne(m, lod, back):
 def window_seals(m, outline, back, K):
     lift = lambda p, z: K.cab_point(p, z, back)
     for s in (1, -1):
-        row = [p for p in outline if p[0] > -0.35 and 0.03 - 1e-6 <= p[1] * s and abs(p[1]) < K.SEAL_Y]
+        row = [p for p in outline if p[0] > -0.35 and getattr(K, "SEAL_IN", 0.03) - 1e-6 <= p[1] * s and abs(p[1]) < K.SEAL_Y]
         row.sort(key=lambda p: p[1] * s)
         lo, hi = [lift(p, K.ZW0) for p in row], [lift(p, K.ZW1) for p in row]
         m.tube(lo + hi[::-1] + [lo[0]], 0.017, 5, "black")

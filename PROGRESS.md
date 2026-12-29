@@ -29,6 +29,9 @@ Last updated 2026-12-28.
 | Mack Super-Liner II, 60 in flat-top sleeper | 41,524 | 16,534 | 6,502 | 1,156 | Pass | 87 |
 | Super-Liner II, raised-roof sleeper | 42,036 | 16,878 | 6,546 | 1,168 | Pass | not scored |
 | Super-Liner II day cab | 36,890 | 14,580 | 6,330 | 1,060 | Pass | not scored |
+| International CO9670, 110 in cab | 32,672 | 13,222 | 5,484 | 912 | Pass | 87 |
+| CO9670 with roof deflector, 86 in cab | 32,058 | 13,234 | 5,524 | 988 | Pass | not scored |
+| CO9670 day cab, 68 in cab | 30,168 | 12,366 | 5,308 | 908 | Pass | not scored |
 | Wilson livestock, 53 ft | 44,174 | 11,514 | 4,562 | 598 | Pass | 86 |
 | Wilson, spread axle | 44,174 | 11,514 | 4,562 | 598 | Pass | not scored |
 | Merritt livestock, 53 ft, spread axle | 44,962 | 10,502 | 4,474 | 610 | Pass | 86 |
@@ -37,6 +40,17 @@ Last updated 2026-12-28.
 Scores are the builder's own judgement from renders, not an independent review. The release bar is 90,
 so **none of these is a release candidate yet.** Earlier scores (362, Wilson, Merritt) were 78, 76, 75
 and then 86, 82, 84.
+
+## International CO9670 added
+
+- Three variants of the 1981 to 1988 cabover, ten paint schemes, five weathering levels, coupled to both trailers.
+- Its own cab, grilles, bumper, doors, roof deflector, side extenders and quarter fenders. Frame, axles, mirrors and interior
+  are shared with the 362, and the cab-skin code with the K100. The K100 and FLB geometry was compared before and after
+  and did not change.
+- The only factory figure found is the 110 in cab length. Proportions agree with one third-party drawing within 1%, apart
+  from the lamp panel, where the drawing and a photo disagree and the model sits between them.
+- The day cab is the least certain: its length comes from a search summary and its rear wall is assumed.
+- A close look at the paint found one company's lettering running into a stripe. Fixed.
 
 ## Mack Super-Liner added
 
@@ -108,16 +122,16 @@ and then 86, 82, 84.
 
 ## Convoy test
 
-One lane, 362, 359, 379, W900, K100, FLB and Super-Liner in turn, detail level chosen by distance (40, 120 and 300 m).
+One lane, 362, 359, 379, W900, K100, FLB, Super-Liner and 9670 in turn, detail level chosen by distance (40, 120 and 300 m).
 
 | Vehicles | Triangles | If all were LOD0 | Draw calls, unbatched |
 |---:|---:|---:|---:|
-| 10 | 233,454 | 814,351 | 275 |
-| 25 | 268,214 | 2,045,071 | 568 |
-| 50 | 310,146 | 4,071,785 | 1,043 |
-| 100 | 394,258 | 8,150,386 | 1,993 |
+| 10 | 232,374 | 806,303 | 275 |
+| 25 | 266,644 | 2,019,627 | 568 |
+| 50 | 308,222 | 4,046,858 | 1,043 |
+| 100 | 391,404 | 8,110,184 | 1,993 |
 
-Textures for one livery and condition of all seven trucks and both trailers: about 878 MB uncompressed. Blender's frame time was nearly the same
+Textures for one livery and condition of all eight trucks and both trailers: about 945 MB uncompressed. Blender's frame time was nearly the same
 for every row, so it says nothing useful about speed. Draw calls are the cost to watch in a game.
 
 ## Phases
@@ -129,7 +143,7 @@ for every row, so it says nothing useful about speed. Draw calls are the cost to
 | 3 Peterbilt 362 | Third version done, below the quality bar |
 | 4 Livestock trailers | Third versions done, below the quality bar |
 | 5 Optimisation | LODs, FBX checks and convoy counts done; no Run 8 test |
-| 6 to 8 Other trucks, other trailers, packaging | Peterbilt 359 and 379, Kenworth W900 and K100, Freightliner FLB and Mack Super-Liner done; the rest not started |
+| 6 to 8 Other trucks, other trailers, packaging | Peterbilt 359 and 379, Kenworth W900 and K100, Freightliner FLB, Mack Super-Liner and International CO9670 done; the rest not started |
 
 The brief holds phase 6 until the first three reach 90. The owner chose to go on with the next trucks anyway.
 
