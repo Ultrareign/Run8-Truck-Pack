@@ -9,6 +9,7 @@ from . import truck362 as T
 from . import truck359 as C
 from . import truck379 as D
 from . import truckw900 as K
+from . import trucksl as S
 from . import truckflb as FB
 from . import truckk100 as KC
 from . import trailer as TR
@@ -355,6 +356,7 @@ def conventional_textures(out, C, key, w=4096, h=1024):
     c1 = C.C_MAX - (np.arange(w) + 0.5) / w * (C.C_MAX - C.C_MIN)
     z1 = C.V_LO + (np.arange(h) + 0.5) / h * (C.V_HI - C.V_LO)
     c, z = np.tile(c1, (h, 1)).astype(np.float32), np.tile(z1[:, None], (1, w)).astype(np.float32)
+    dz = getattr(C, "PAINT_DZ", 0.0)                                         # stripes sit higher on tall-fendered trucks
     seam, rivet = np.zeros_like(c), np.zeros_like(c)
     t, (d0, d1), (e0, e1) = 0.007, C.DOOR, C.DOOR_Z
     inc, inz = (c > d0 - t) & (c < d1 + t), (z > e0 - t) & (z < e1 + t)
@@ -373,7 +375,7 @@ def conventional_textures(out, C, key, w=4096, h=1024):
     jobs = [(s, "clean") for s in SCHEMES] + [("redwhite_sweep", q) for q in WEATHER if q != "clean"] + [(s, "working") for s in LETTERING]
     for scheme, weather in jobs:
         tone = 0.975 + 0.05 * noise(h, w, 60, 31)
-        clean = paint_conventional(scheme, c, z, C.WEDGE_TOP) * tone[..., None] * (1 - 0.45 * seam)[..., None]
+        clean = paint_conventional(scheme, c, z - dz, C.WEDGE_TOP - dz) * tone[..., None] * (1 - 0.45 * seam)[..., None]
         halves = []
         for left in (False, True):  # lower half first: image rows run bottom to top
             rgb = clean.copy() if left else clean[:, ::-1].copy()
@@ -384,7 +386,7 @@ def conventional_textures(out, C, key, w=4096, h=1024):
                 nc, nz, nw, nh = C.NAME
                 mask = text_mask(name, nw, nh, k * nc, nz, xx, z)
                 for line, cz, hh in zip(door, (1.90, 1.815, 1.75), (0.075, 0.05, 0.035)):
-                    mask |= text_mask(line, 0.58, hh, k * 0.72, cz, xx, z)
+                    mask |= text_mask(line, 0.58, hh, k * getattr(C, "DOOR_TEXT_C", 0.72), cz, xx, z)
                 rgb[mask] = col
             halves.append(rgb)
         rgb = np.concatenate(halves)
@@ -426,7 +428,7 @@ def alu_textures(out, kind, w=4096, h=1024):
 
 
 CABOVERS = ((T, "cab"), (KC, "cabk100"), (FB, "cabflb"))   # paint wraps round the cab
-CONVENTIONAL = ((C, "cab359"), (D, "cab379"), (K, "cabw900"))
+CONVENTIONAL = ((C, "cab359"), (D, "cab379"), (K, "cabw900"), (S, "cabsl"))
 
 
 def generate(out):

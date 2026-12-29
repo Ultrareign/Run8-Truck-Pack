@@ -26,6 +26,9 @@ Last updated 2026-12-28.
 | Freightliner FLB raised roof, 104 in cab | 31,474 | 13,580 | 5,685 | 1,089 | Pass | 87 |
 | FLB flat roof, 86 in cab | 30,332 | 13,050 | 5,503 | 1,023 | Pass | not scored |
 | FLB day cab, 75 in cab | 29,384 | 12,610 | 5,503 | 1,023 | Pass, 2% under target | not scored |
+| Mack Super-Liner II, 60 in flat-top sleeper | 41,524 | 16,534 | 6,502 | 1,156 | Pass | 87 |
+| Super-Liner II, raised-roof sleeper | 42,036 | 16,878 | 6,546 | 1,168 | Pass | not scored |
+| Super-Liner II day cab | 36,890 | 14,580 | 6,330 | 1,060 | Pass | not scored |
 | Wilson livestock, 53 ft | 44,174 | 11,514 | 4,562 | 598 | Pass | 86 |
 | Wilson, spread axle | 44,174 | 11,514 | 4,562 | 598 | Pass | not scored |
 | Merritt livestock, 53 ft, spread axle | 44,962 | 10,502 | 4,474 | 610 | Pass | 86 |
@@ -34,6 +37,15 @@ Last updated 2026-12-28.
 Scores are the builder's own judgement from renders, not an independent review. The release bar is 90,
 so **none of these is a release candidate yet.** Earlier scores (362, Wilson, Merritt) were 78, 76, 75
 and then 86, 82, 84.
+
+## Mack Super-Liner added
+
+- Three variants of the 1985 to 1993 truck, ten paint schemes, five weathering levels, coupled to both trailers.
+- Its own cab, hood, grille, fenders, bumper, lamps, air cleaners and sleepers. Frame, axles, stacks and interior are
+  shared with the 359. The geometry of the 359, 379 and W900 was compared before and after and did not change.
+- No factory dimension was found. Proportions agree with one third-party drawing within 1.5%. That drawing's printed scale is
+  wrong, so it was rescaled to a 96 in width; the sleeper length, roof height and one photo support the result.
+- The large FBX checks can now run in parts side by side. Entries for the older models came out identical.
 
 ## Freightliner FLB added
 
@@ -96,16 +108,16 @@ and then 86, 82, 84.
 
 ## Convoy test
 
-One lane, 362, 359, 379, W900, K100 and FLB in turn, detail level chosen by distance (40, 120 and 300 m).
+One lane, 362, 359, 379, W900, K100, FLB and Super-Liner in turn, detail level chosen by distance (40, 120 and 300 m).
 
 | Vehicles | Triangles | If all were LOD0 | Draw calls, unbatched |
 |---:|---:|---:|---:|
-| 10 | 233,606 | 817,631 | 275 |
-| 25 | 266,830 | 2,014,410 | 568 |
-| 50 | 308,592 | 4,036,424 | 1,043 |
-| 100 | 392,142 | 8,089,316 | 1,993 |
+| 10 | 233,454 | 814,351 | 275 |
+| 25 | 268,214 | 2,045,071 | 568 |
+| 50 | 310,146 | 4,071,785 | 1,043 |
+| 100 | 394,258 | 8,150,386 | 1,993 |
 
-Textures for one livery and condition of all six trucks and both trailers: about 777 MB uncompressed. Blender's frame time was nearly the same
+Textures for one livery and condition of all seven trucks and both trailers: about 878 MB uncompressed. Blender's frame time was nearly the same
 for every row, so it says nothing useful about speed. Draw calls are the cost to watch in a game.
 
 ## Phases
@@ -117,7 +129,7 @@ for every row, so it says nothing useful about speed. Draw calls are the cost to
 | 3 Peterbilt 362 | Third version done, below the quality bar |
 | 4 Livestock trailers | Third versions done, below the quality bar |
 | 5 Optimisation | LODs, FBX checks and convoy counts done; no Run 8 test |
-| 6 to 8 Other trucks, other trailers, packaging | Peterbilt 359 and 379 and Kenworth W900 and K100 and Freightliner FLB done; the rest not started |
+| 6 to 8 Other trucks, other trailers, packaging | Peterbilt 359 and 379, Kenworth W900 and K100, Freightliner FLB and Mack Super-Liner done; the rest not started |
 
 The brief holds phase 6 until the first three reach 90. The owner chose to go on with the next trucks anyway.
 

@@ -3,6 +3,9 @@
 Reimports exported FBX files into an empty scene and checks them against their metadata.
 The three groups are independent and can run in parallel. Writes tests/report_<group>.json
 and exits 1 if any check fails.
+
+The files of one group can also be split: add part=0/4, part=1/4 and so on, run those side by side,
+then run once more with merge to write the report.
 """
 import glob
 import json
@@ -12,7 +15,9 @@ import sys
 import bpy
 from mathutils import Vector
 
-GROUP = sys.argv[sys.argv.index("--") + 1]
+ARGS = sys.argv[sys.argv.index("--") + 1:]
+GROUP = ARGS[0]
+PART, PARTS = next((tuple(map(int, a[5:].split("/"))) for a in ARGS if a.startswith("part=")), (0, 1))
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BUDGET = {"trucks": [(30000, 50000), (12000, 20000), (4000, 8000), (500, 1500)],
           "trailers": [(25000, 45000), (10000, 18000), (3000, 6000), (500, 1200)]}
@@ -153,27 +158,46 @@ def clearances():
 
 
 report, failed = {}, 0
+OUT = os.path.join(ROOT, "tests", f"report_{GROUP}")
+if "merge" in ARGS:                       # order and content are the same as in a single run
+    parts = sorted(glob.glob(OUT + ".part*.json"))
+    todo = {int(p.rsplit("_", 1)[1][:-5]) for p in parts}
+    assert todo == {len(parts)}, "parts missing or left over: " + str(parts)
+    for p in parts:
+        with open(p) as f:
+            report.update(json.load(f))
+    clear = report.pop("clearance", None)
+    report = dict(sorted(report.items()))
+    if clear:
+        report["clearance"] = clear
+    with open(OUT + ".json", "w") as f:
+        json.dump(report, f, indent=1)
+    for p in parts:
+        os.remove(p)
+    print("CHECK merged", GROUP, len(report), "entries")
+    os._exit(0)
 if GROUP == "combos":
-    for path in sorted(glob.glob(os.path.join(ROOT, "exports", "combinations", "*.fbx"))):
+    for path in sorted(glob.glob(os.path.join(ROOT, "exports", "combinations", "*.fbx")))[PART::PARTS]:
         report[os.path.basename(path)[:-4]] = check(path, None, 0, None)
 else:
-    for path in sorted(glob.glob(os.path.join(ROOT, "exports", "lods", "*.fbx"))):
+    mine = [p for p in sorted(glob.glob(os.path.join(ROOT, "exports", "lods", "*.fbx")))
+            if META[os.path.basename(p)[:-4].rsplit("_LOD", 1)[0]]["category"] == GROUP]
+    for path in mine[PART::PARTS]:
         stem = os.path.basename(path)[:-4]
         name, lod = stem.rsplit("_LOD", 1)
-        if META[name]["category"] == GROUP:
-            report[stem] = check(path, name, int(lod), GROUP)
+        report[stem] = check(path, name, int(lod), GROUP)
 for k, r in report.items():
     failed += bool(r["fails"])
     print("CHECK", "FAIL" if r["fails"] else "ok  ", k, r["tris"], r["size_m"], "low", r["lowest_z"], "back", r["backface_ratio"],
           "dc", r["draw_calls"], r["fails"][:4], r["warnings"])
-if GROUP == "combos":
+if GROUP == "combos" and PART == 0:
     report["clearance"] = clearances()
     for k, c in report["clearance"].items():
         bad = min(c["nose_to_cab"], c["frame_to_neck"]) < 0.05 or c["coupling_gap"] > 0.005
         failed += bad
         print("CHECK", "FAIL" if bad else "ok  ", k, c)
 print("CHECK", GROUP, "failures:", failed)
-with open(os.path.join(ROOT, "tests", f"report_{GROUP}.json"), "w") as f:
+with open(OUT + (f".part{PART}_{PARTS}" if PARTS > 1 else "") + ".json", "w") as f:
     json.dump(report, f, indent=1)
 sys.stdout.flush()
 os._exit(1 if failed else 0)

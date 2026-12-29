@@ -1,0 +1,39 @@
+{
+  "name": "macksl_high",
+  "category": "trucks",
+  "units": "metres",
+  "forward": "-Y in Blender; FBX is Y-up",
+  "origin": "ground, directly below the coupling point",
+  "lods": {
+    "0": 42036,
+    "1": 16878,
+    "2": 6546,
+    "3": 1168
+  },
+  "size_m": {
+    "width": 2.56,
+    "length": 8.334,
+    "height": 3.817
+  },
+  "info": {
+    "fifth_wheel_x": -6.569999999999999,
+    "coupling_z": 1.2446,
+    "wheelbase_m": 6.1,
+    "cab_back_x": -4.525,
+    "frame_end_x": -8.25,
+    "axles_x": [
+      -0.72,
+      -6.159999999999999,
+      -7.4799999999999995
+    ],
+    "tandem": true,
+    "cab": "sleeper",
+    "bbc_m": 2.92,
+    "sleeper_m": 1.605,
+    "air_socket": [
+      -4.58,
+      0,
+      1.62
+    ]
+  }
+}

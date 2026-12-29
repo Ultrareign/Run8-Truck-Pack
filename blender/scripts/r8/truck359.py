@@ -489,7 +489,7 @@ def chassis(m, lines, st, lod):
     fw_x = rear_c + 0.25
     P.frame_rails(m, -0.25, end, 0.90, lod)
     n = [22, 14, 8, 5][lod]
-    sx, sy = xb + 0.165, 1.045
+    sx, sy = xb + st.get("stack_c", 0.165), 1.045
     t0 = xb - st.get("tank_gap", 0.03) - st["tank"] / 2
     step_c, step_l = st.get("step", (0.64, 0.70))     # centre ahead of the back of the cab, length
     for s in (-1, 1):

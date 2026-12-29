@@ -1,0 +1,39 @@
+{
+  "name": "macksl_daycab",
+  "category": "trucks",
+  "units": "metres",
+  "forward": "-Y in Blender; FBX is Y-up",
+  "origin": "ground, directly below the coupling point",
+  "lods": {
+    "0": 36890,
+    "1": 14580,
+    "2": 6330,
+    "3": 1060
+  },
+  "size_m": {
+    "width": 2.508,
+    "length": 7.284,
+    "height": 3.637
+  },
+  "info": {
+    "fifth_wheel_x": -5.52,
+    "coupling_z": 1.2446,
+    "wheelbase_m": 5.05,
+    "cab_back_x": -2.92,
+    "frame_end_x": -7.199999999999999,
+    "axles_x": [
+      -0.72,
+      -5.109999999999999,
+      -6.43
+    ],
+    "tandem": true,
+    "cab": "day",
+    "bbc_m": 2.92,
+    "sleeper_m": 0.0,
+    "air_socket": [
+      -2.975,
+      0,
+      1.62
+    ]
+  }
+}
