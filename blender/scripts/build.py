@@ -14,7 +14,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 from mathutils.bvhtree import BVHTree  # noqa: E402
-from r8 import geo, tex, truck359, truck362, truck379, truckw900, trailer  # noqa: E402
+from r8 import geo, tex, truck359, truck362, truck379, truckk100, truckw900, trailer  # noqa: E402
 
 TEX = os.path.join(ROOT, "textures", "materials")
 ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
@@ -27,16 +27,18 @@ def wanted(key):
 
 COMBOS = (("pete362", "wilson53"), ("pete362", "merritt53"), ("pete359", "wilson53"), ("pete359_exhd", "merritt53"),
           ("pete379", "merritt53"), ("pete379_short", "wilson53"),
-          ("kw900", "wilson53"), ("kw900_short", "merritt53"))
+          ("kw900", "wilson53"), ("kw900_short", "merritt53"),
+          ("kwk100", "wilson53"), ("kwk100_flat", "merritt53"))
 ASSETS = {
     "pete362": ("trucks", lambda lod: truck362.build(lod)),
     "pete359": ("trucks", lambda lod: truck359.build(lod)),
     "pete379": ("trucks", lambda lod: truck379.build(lod)),
     "kw900": ("trucks", lambda lod: truckw900.build(lod)),
+    "kwk100": ("trucks", lambda lod: truckk100.build(lod)),
     "wilson53": ("trailers", lambda lod: trailer.build("wilson", lod)),
     "merritt53": ("trailers", lambda lod: trailer.build("merritt", lod)),
 }
-PAINTED = {"359": "pete359", "379": "pete379", "w900": "kw900"}   # livery sheets besides the 362
+PAINTED = {"359": "pete359", "379": "pete379", "w900": "kw900", "k100": "kwk100"}   # livery sheets besides the 362
 VARIANTS = {
     "pete359_exhd": ("trucks", lambda lod: truck359.build(lod, "exhd")),
     "pete359_daycab": ("trucks", lambda lod: truck359.build(lod, "daycab")),
@@ -44,6 +46,8 @@ VARIANTS = {
     "pete379_daycab": ("trucks", lambda lod: truck379.build(lod, "daycab")),
     "kw900_short": ("trucks", lambda lod: truckw900.build(lod, "short")),
     "kw900_daycab": ("trucks", lambda lod: truckw900.build(lod, "daycab")),
+    "kwk100_flat": ("trucks", lambda lod: truckk100.build(lod, "flat")),
+    "kwk100_daycab": ("trucks", lambda lod: truckk100.build(lod, "daycab")),
     "pete362_flattop": ("trucks", lambda lod: truck362.build(lod, roof="flat")),
     "pete362_long": ("trucks", lambda lod: truck362.build(lod, wheelbase="long")),
     "pete362_short_single": ("trucks", lambda lod: truck362.build(lod, wheelbase="short", tandem=False, day=True)),
@@ -257,7 +261,7 @@ def shoot(root, path, view, ground, res=(1400, 900)):
 def preview():
     out = os.path.join(ROOT, "renders", "preview")
     for name in filter(wanted, (*ASSETS, "pete362_daycab", "pete359_exhd", "pete359_daycab", "pete379_short", "pete379_daycab",
-                                 "kw900_short", "kw900_daycab")):
+                                 "kw900_short", "kw900_daycab", "kwk100_flat", "kwk100_daycab")):
         mats = reset(ao=True)
         ground = studio(32)
         root, _ = make(name, 0, mats)
@@ -297,7 +301,7 @@ def export():
             json.dump({"name": name, "category": cat, "units": "metres", "forward": "-Y in Blender; FBX is Y-up",
                        "origin": "ground, directly below the coupling point", **entry, "info": info}, f, indent=2)
         print("EXPORTED", name, entry["lods"], entry["size_m"])
-    for trk, trl in COMBOS if wanted("combos") else ():
+    for trk, trl in [c for c in COMBOS if wanted("combos") or wanted("combos_" + c[0])]:
         for suffix, angle in (("", 0), ("_articulated", 32)):
             top = combo(trk, trl, reset(), 0, angle)
             export_fbx(top, os.path.join(ROOT, "exports", "combinations", f"{trk}_{trl}{suffix}.fbx"))
@@ -311,7 +315,7 @@ def render():
         root, _ = make(name, 0, mats)
         for view in VIEWS:
             shoot(root, os.path.join(out, name, f"{view}.png"), view, ground)
-    for trk, trl in COMBOS if wanted("combos") else ():
+    for trk, trl in [c for c in COMBOS if wanted("combos") or wanted("combos_" + c[0])]:
         mats = reset(ao=True)
         ground = studio(48)
         top = combo(trk, trl, mats)
@@ -339,7 +343,7 @@ def render():
         ground = studio(48)
         top = combo("pete362", "merritt53" if co == "co_kestrel" else "wilson53", mats)
         shoot(top, os.path.join(out, "combinations", f"rig_{co}.png"), "front34", ground, (1800, 900))
-    for name in ASSETS if wanted("lods") else ():
+    for name in [n for n in ASSETS if wanted("lods") or wanted("lods_" + n)]:
         for lod in range(1, 4):
             mats = reset(ao=True)
             ground = studio(24)
@@ -350,9 +354,10 @@ def render():
 for step in ("textures", "preview", "export", "render"):
     if step in ARGS:
         if step == "textures":
-            for module, key in tex.CONVENTIONAL if ONLY else ():
-                if key in ONLY:
-                    tex.conventional_textures(TEX, module, key)
+            for group, write in ((tex.CABOVERS, tex.cab_textures), (tex.CONVENTIONAL, tex.conventional_textures)):
+                for module, key in group if ONLY else ():
+                    if key in ONLY:
+                        write(TEX, module, key)
             if not ONLY:
                 tex.generate(TEX)
         else:

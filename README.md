@@ -4,7 +4,8 @@ Original American semi-truck and trailer models, generated with Blender Python a
 
 **Status:** third version of the first milestone. Peterbilt 362 (sleeper and day cab), Wilson-style and
 Merritt-style livestock trailers. First versions of the Peterbilt 359
-and 379 and the Kenworth W900 (two hood lengths and a day cab each).
+and 379 and the Kenworth W900 (two hood lengths and a day cab each), and of the Kenworth K100
+cabover (Aerodyne, flat roof and day cab).
 Not tested in Run 8; see [compatibility findings](research/run8-compatibility/findings.md).
 Progress and known gaps are in [PROGRESS.md](PROGRESS.md).
 
@@ -28,6 +29,7 @@ Swap the colour and roughness images on the material; the geometry does not chan
 - 359 cab: `cab359_<scheme>_<condition>.png` and `cab359_<scheme>_<condition>_rough.png`
 - 379 cab: `cab379_<scheme>_<condition>.png` and `cab379_<scheme>_<condition>_rough.png`
 - W900 cab: `cabw900_<scheme>_<condition>.png` and `cabw900_<scheme>_<condition>_rough.png`
+- K100 cab: `cabk100_<scheme>_<condition>.png` and `cabk100_<scheme>_<condition>_rough.png`
 - Trailer nose: `nose_<make>_<paint>_<condition>.png`, plus matching `_rough` and `nose_<make>_<paint>_metal.png`
 - Trailer trim: `atlas_trim_<paint>_clean.png`, plus `_rough` and `atlas_trim_<paint>_metal.png`
 - Trailer paints: `bare`, `white`, `red`, `blue`, `co_windrow`, `co_kestrel`, `co_ochre` (`bare` trim is the plain atlas)
@@ -50,14 +52,15 @@ blender -b --factory-startup -P tests/proportions.py
 blender -b --factory-startup -P tests/proportions359.py
 blender -b --factory-startup -P tests/proportions379.py
 blender -b --factory-startup -P tests/proportionsw900.py
+blender -b --factory-startup -P tests/proportionsk100.py
 blender -b --factory-startup -P tests/performance.py
 blender -b --factory-startup -P tools/catalog.py
 ```
 
-Add `only=pete362` (or `wilson53`, `merritt53`, `combos`, `rigs`, `paint`, `paint359`, `paint379`, `paintw900`, `trailerpaint`, `lods`) to `render`, or an asset name
-or `combos` to `export`, to do part of it.
+Add `only=pete362` (or `wilson53`, `merritt53`, `combos`, `rigs`, `paint`, `paint359`, `paint379`, `paintw900`, `paintk100`, `trailerpaint`, `lods`) to `render`, or an asset name
+or `combos` to `export`, to do part of it. `combos_<truck>` and `lods_<truck>` limit those two to one truck.
 Truck options are the `wheelbase`, `tandem`, `roof` and `day` arguments of `truck362.build`,
-and the entries in `STYLES` in `truck359.py`, `truck379.py` and `truckw900.py`. `textures only=cab359`, `cab379` or `cabw900`
+and the entries in `STYLES` in `truck359.py`, `truck379.py`, `truckw900.py` and `truckk100.py`. `textures only=cab`, `cab359`, `cab379`, `cabw900` or `cabk100`
 rebuilds just that truck's paint.
 
 ## Conventions

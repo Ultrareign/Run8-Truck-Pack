@@ -1,0 +1,38 @@
+{
+  "name": "kwk100_flat",
+  "category": "trucks",
+  "units": "metres",
+  "forward": "-Y in Blender; FBX is Y-up",
+  "origin": "ground, directly below the coupling point",
+  "lods": {
+    "0": 30377,
+    "1": 12733,
+    "2": 5227,
+    "3": 987
+  },
+  "size_m": {
+    "width": 3.002,
+    "length": 6.956,
+    "height": 3.55
+  },
+  "info": {
+    "fifth_wheel_x": -5.1236,
+    "coupling_z": 1.2446,
+    "wheelbase_m": 4.674,
+    "cab_back_x": -2.286,
+    "frame_end_x": -6.8835999999999995,
+    "axles_x": [
+      -0.7,
+      -4.7136,
+      -6.0336
+    ],
+    "tandem": true,
+    "roof": "flat",
+    "cab": "sleeper",
+    "air_socket": [
+      -2.316,
+      0,
+      1.62
+    ]
+  }
+}

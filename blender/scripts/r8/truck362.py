@@ -23,6 +23,15 @@ DOOR_X, DOOR_Z = (-1.16, -0.38), (1.42, 2.84)
 DOOR_WIN = (-1.04, -0.44)
 BAGGAGE = (-2.38, -1.28, 1.47, 1.97)
 GRILLE = (0.82, 1.86, 0.78)   # bottom, top, width
+# paint layout read by tex.py; every cabover defines the same names
+VTOP = ZROOF                  # height at the top of the cab texture
+PAINT_DZ, PAINT_GRILLE = 0.0, 0.41
+NAME = (-2.16, 2.28, 0.98)    # sleeper lettering: x, z, width
+DOOR_TEXT = (-0.72, 0.0)      # door lettering: x, height offset
+WEDGE_TOP = 9.0               # the rear wedge stripe runs to the roof
+JOINT_X, SIDE_SEAM_Z = -1.21, 1.40
+FACE_SEAMS = (0.90, 2.14, 1.51, 0.40)   # corner panel |y|, its top, level seam z, its inner |y|
+RIVET_Z, RIVET_X = (2.155, 2.83, 1.43, 0.99), (-1.24, -2.45, -2.73)
 
 
 def cab_outline(lod):
@@ -276,17 +285,17 @@ def front_fascia(m, lod):
             m.tube([on_glass(s * 0.36, 2.26, 0.004), on_glass(s * 0.62, 2.56, 0.004)], 0.012, 4, "black")
 
 
-def bumper(m, lod):
-    ys = [-1.215, -1.18, -0.72, 0.72, 1.18, 1.215]
+def bumper(m, lod, half=1.215, z0=0.34, z1=0.75, rise=0.14):
+    ys = [-half, -half + 0.035, -0.72, 0.72, half - 0.035, half]
     xs = [-0.10, -0.035, 0.0, 0.0, -0.035, -0.10]
     ins = [-0.13, -0.10, -0.07, -0.07, -0.10, -0.13]
     poly = list(zip(xs, ys)) + [(x, y * 0.985) for x, y in reversed(list(zip(ins, ys)))]
     n = len(poly)
 
     def low(y):  # the lower edge rises toward the ends
-        return 0.34 + 0.14 * max(0.0, abs(y) - 0.72) / 0.495
+        return z0 + rise * max(0.0, abs(y) - 0.72) / (half - 0.72)
     rings = [[(x - 0.018, y, low(y)) for x, y in poly], [(x, y, low(y) + 0.03) for x, y in poly],
-             [(x, y, 0.75) for x, y in poly], [(x - 0.018, y, 0.78) for x, y in poly]]
+             [(x, y, z1) for x, y in poly], [(x - 0.018, y, z1 + 0.03) for x, y in poly]]
     verts = [p for r in rings for p in r]
     faces = [[l * n + i, l * n + (i + 1) % n, (l + 1) * n + (i + 1) % n, (l + 1) * n + i] for l in range(3) for i in range(n)]
     for l in (0, 3):  # caps as a strip, because the lower edge is not flat
@@ -432,9 +441,10 @@ def airline(m, a, b, sag, lod=0):
         m.tube(smooth(pts, 3), 0.014, 5, sw)
 
 
-def chassis(m, lines, lod, wb, tandem, day):
+def chassis(m, lines, lod, wb, tandem, day, back=None, stacks=(-1, 1), stack_top=3.72, cleaners=True, tank_x=-2.52):
+    """Frame, axles, tanks and exhaust. The K100 passes its own cab back, stack sides and tank position."""
     hi = lod == 0
-    back = DAY_BACK if day else CAB_BACK
+    back = back or (DAY_BACK if day else CAB_BACK)
     rear_c = FRONT_AXLE_X - wb
     rears = [rear_c + 0.66, rear_c - 0.66] if tandem else [rear_c]
     end = rears[-1] - 0.85
@@ -442,11 +452,12 @@ def chassis(m, lines, lod, wb, tandem, day):
     P.frame_rails(m, -0.17, end, 0.90, lod)
     sx = back - 0.2
     n = [20, 14, 8, 5][lod]
-    tank_x, tank_z, tank_r = -2.52, 0.66, 0.31
+    tank_z, tank_r = 0.66, 0.31
     for s in (-1, 1):
         P.fuel_tank(m, tank_x, s, lod, 1.24, tank_r, tank_z, 0.89)
-        m.cyl((sx, s * 1.05, 1.45), (sx, s * 1.05, 2.60), 0.095, n, "chrome")   # muffler shield
-        m.cyl((sx, s * 1.05, 2.60), (sx, s * 1.05, 3.72), 0.064, n, "chrome")
+        if s in stacks:
+            m.cyl((sx, s * 1.05, 1.45), (sx, s * 1.05, 2.60), 0.095, n, "chrome")   # muffler shield
+            m.cyl((sx, s * 1.05, 2.60), (sx, s * 1.05, stack_top), 0.064, n, "chrome")
         m.box((-1.56, s * 0.94, 0.62), (0.44, 0.50, 0.54), "alu", 0.03 if hi else 0)  # battery box and step
     if lod == 3:
         return rears, fw_x
@@ -457,22 +468,23 @@ def chassis(m, lines, lod, wb, tandem, day):
     for s in (-1, 1):
         y = s * 1.05
         P.mudflap(m, rears[-1] - 0.66, s * 0.93, lod)
-        m.tube(smooth([(sx + 0.1, s * 0.5, 0.95), (sx, s * 0.85, 1.08), (sx, y, 1.22), (sx, y, 1.47)], 4 if hi else 1), 0.06, max(5, n // 2), "steel")
-        if not day:  # external air cleaner behind the sleeper
+        if s in stacks:
+            m.tube(smooth([(sx + 0.1, s * 0.5, 0.95), (sx, s * 0.85, 1.08), (sx, y, 1.22), (sx, y, 1.47)], 4 if hi else 1), 0.06, max(5, n // 2), "steel")
+        if cleaners and not day:  # external air cleaner behind the sleeper
             m.cyl((back - 0.2, s * 0.62, 1.75), (back - 0.2, s * 0.62, 2.62), 0.15, n, "chrome")
             m.cyl((back - 0.2, s * 0.62, 2.62), (back - 0.2, s * 0.62, 2.72), 0.10, n, "black", r1=0.13)
         if lod < 2:
             for z, w in ((0.36, 0.42), (0.90, 0.44)):  # battery-box treads
                 m.box((-1.56, s * 1.215, z), (w, 0.09, 0.035), "alu", 0.008 if hi else 0)
             for z in (0.40, 0.78):  # tank steps
-                m.box((-2.05, s * 1.205, z), (0.36, 0.11, 0.035), "alu", 0.008 if hi else 0)
+                m.box((tank_x + 0.47, s * 1.205, z), (0.36, 0.11, 0.035), "alu", 0.008 if hi else 0)
         P.marker(m, (end, s * 0.43, 0.9), lod, "red", "-x")
         if hi:
             for i, l in enumerate((1.02, 0.86, 0.62)):  # steer leaf springs
                 m.box((FRONT_AXLE_X - 0.04, s * 0.43, 0.66 - i * 0.022), (l, 0.09, 0.018), "frame")
-            for i in range(12):  # heat-shield slots
+            for i in range(12 if s in stacks else 0):  # heat-shield slots
                 m.box((sx, y + s * 0.093, 1.54 + i * 0.09), (0.08, 0.008, 0.028), "black")
-            for z in (1.55, 2.5):
+            for z in (1.55, 2.5) if s in stacks else ():
                 m.box((sx + 0.1, y - s * 0.02, z), (0.2, 0.04, 0.05), "frame")
                 m.cyl((sx, y, z - 0.02), (sx, y, z + 0.02), 0.100, 16, "steel")
             for x in (-1.68, -1.44):  # battery-box latches and lid line

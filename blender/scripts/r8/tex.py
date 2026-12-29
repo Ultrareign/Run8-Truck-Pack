@@ -9,6 +9,7 @@ from . import truck362 as T
 from . import truck359 as C
 from . import truck379 as D
 from . import truckw900 as K
+from . import truckk100 as KC
 from . import trailer as TR
 
 DIRT = np.array([0.40, 0.33, 0.25], np.float32)
@@ -141,7 +142,7 @@ def text_mask(text, width, max_h, cx, cz, xx, zz):
     return out
 
 
-def lettering(rgb, scheme, x, y, z):
+def lettering(rgb, scheme, x, y, z, T):
     """Both sides read left to right: along -x on the left side, along +x on the right."""
     if scheme not in LETTERING:
         return rgb
@@ -154,9 +155,11 @@ def lettering(rgb, scheme, x, y, z):
         flip = xx[0, 0] > xx[0, -1]
         if flip:
             xx = xx[:, ::-1]
-        m = text_mask(name, 0.98, 0.16, -s * -2.16, 2.28, xx, zz)
+        nx, nz, nw = T.NAME
+        dx, dz = T.DOOR_TEXT
+        m = text_mask(name, nw, 0.16, -s * nx, nz, xx, zz)
         for line, cz, hh in zip(door, (2.005, 1.93, 1.87), (0.07, 0.05, 0.035)):
-            m |= text_mask(line, 0.56, hh, -s * -0.72, cz, xx, zz)
+            m |= text_mask(line, 0.56, hh, -s * dx, cz + dz, xx, zz)
         if flip:
             m = m[:, ::-1]
         part = rgb[:, a:b]
@@ -164,16 +167,16 @@ def lettering(rgb, scheme, x, y, z):
     return rgb
 
 
-def cab_fields(w=4096, h=1024):
+def cab_fields(T, w=4096, h=1024):
     o = T.cab_outline(0)
     s = np.array(T.outline_s(o))
     u = (np.arange(w) + 0.5) / w * s[-1]
     x, y = np.interp(u, s, [p[0] for p in o]), np.interp(u, s, [p[1] for p in o])
-    z = T.Z0 + (np.arange(h) + 0.5) / h * (T.ZROOF - T.Z0)
+    z = T.Z0 + (np.arange(h) + 0.5) / h * (T.VTOP - T.Z0)
     return [a.astype(np.float32) for a in (np.tile(x, (h, 1)), np.tile(y, (h, 1)), np.tile(z[:, None], (1, w)))]
 
 
-def cab_seams(x, y, z):
+def cab_seams(x, y, z, T):
     side = (np.abs(y) > T.HW - 0.01).astype(np.float32)
     front = (x > T.CAB_FRONT - 0.005).astype(np.float32)
     seam = np.zeros_like(x)
@@ -187,34 +190,36 @@ def cab_seams(x, y, z):
     clear = np.hypot(x - T.ARCH_C[0], z - T.ARCH_C[1]) > T.ARCH_R + 0.03
     seam = np.maximum(seam, rect(T.DOOR_X[0], T.DOOR_X[1], *T.DOOR_Z, 0.007) * clear)
     seam = np.maximum(seam, rect(*T.BAGGAGE, 0.006))                 # baggage door
-    seam = np.maximum(seam, band(x + 1.21, 0.006) * side * (z > 1.4))                 # cab / sleeper joint
-    seam = np.maximum(seam, band(np.abs(y) - 0.90, 0.005) * front * (z < 2.14))
-    seam = np.maximum(seam, band(z - 1.51, 0.005) * front * (np.abs(y) > 0.40))
-    seam = np.maximum(seam, band(z - 1.40, 0.005) * side)
+    seam = np.maximum(seam, band(x - T.JOINT_X, 0.006) * side * (z > T.SIDE_SEAM_Z))                 # cab / sleeper joint
+    py, pz, lz, ly = T.FACE_SEAMS
+    seam = np.maximum(seam, band(np.abs(y) - py, 0.005) * front * (z < pz))
+    seam = np.maximum(seam, band(z - lz, 0.005) * front * (np.abs(y) > ly))
+    seam = np.maximum(seam, band(z - T.SIDE_SEAM_Z, 0.005) * side)
     rivet = np.zeros_like(x)
     along = np.where(front > 0, y, x)
-    for zr in (2.155, 2.83, 1.43, 0.99):
+    for zr in T.RIVET_Z:
         rivet = np.maximum(rivet, np.clip((0.009 - np.hypot(np.mod(along, 0.08) - 0.04, z - zr)) / 0.004, 0, 1))
-    for xr in (-1.24, -2.45, -2.73):
+    for xr in T.RIVET_X:
         rivet = np.maximum(rivet, np.clip((0.009 - np.hypot(x - xr, np.mod(z, 0.08) - 0.04)) / 0.004, 0, 1) * side)
     return seam, rivet
 
 
-def paint(scheme, x, y, z):
+def paint(scheme, x, y, z, T):
+    z, g = z + T.PAINT_DZ, T.PAINT_GRILLE
     base, stripe, accent, style = SCHEMES[scheme]
     rgb = np.ones((*x.shape, 3), np.float32) * np.array(base, np.float32)
     front, ay = x > T.CAB_FRONT - T.RF, np.abs(y)
     if style == "sweep":  # level on the sides, diving toward the grille on the face
-        t = np.clip((ay - 0.42) / 0.6, 0, 1)
+        t = np.clip((ay - round(g + 0.01, 4)) / 0.6, 0, 1)
         zc = np.where(front, 0.98 + 0.70 * np.sin(t * np.pi / 2) ** 1.3, 1.68)
-        show = np.where(front & (ay < 0.41), 0, 1)
+        show = np.where(front & (ay < g), 0, 1)
         # the band is measured across its slope so it keeps its width on the steep part
         slope = np.where(front, 1.9 * np.cos(t * np.pi / 2), 0)
         d = (z - zc) / np.sqrt(1 + slope ** 2)
         rgb = mix(rgb, stripe, band(d, 0.095) * show)
         rgb = mix(rgb, accent, band(d - 0.135, 0.010) * show)
         rgb = mix(rgb, stripe, band(z - 2.15, 0.035))
-        wedge = (~front) & (ay > T.HW - 0.03) & (z > 2.19) & (x > -2.12 + (z - 2.19) * 0.35) & (x < -1.32)
+        wedge = (~front) & (ay > T.HW - 0.03) & (z > 2.19) & (z < T.WEDGE_TOP) & (x > -2.12 + (z - 2.19) * 0.35) & (x < -1.32)
         wedge &= scheme not in LETTERING
         rgb = mix(rgb, stripe, wedge.astype(np.float32))
     elif style == "retro":
@@ -228,21 +233,22 @@ def paint(scheme, x, y, z):
     return rgb
 
 
-def cab_textures(out):
-    x, y, z = cab_fields()
-    seam, rivet = cab_seams(x, y, z)
-    save(os.path.join(out, "cab_normal.png"), normal_from_height(rivet * 1.3 - seam * 2.0, 1.0), "Non-Color")
+def cab_textures(out, T, key):
+    """Paint wrapped round a cabover. T is the truck module, key the file prefix."""
+    x, y, z = cab_fields(T)
+    seam, rivet = cab_seams(x, y, z, T)
+    save(os.path.join(out, f"{key}_normal.png"), normal_from_height(rivet * 1.3 - seam * 2.0, 1.0), "Non-Color")
     extra = 0.7 * np.exp(-((np.hypot(x - T.ARCH_C[0], z - T.ARCH_C[1]) - T.ARCH_R) / 0.28) ** 2)
     extra = extra + np.clip((T.CAB_BACK + 0.9 - x) / 0.9, 0, 1) * np.clip((2.2 - z) / 1.2, 0, 1) * 0.35
     jobs = [(s, "clean") for s in SCHEMES] + [("redwhite_sweep", w) for w in WEATHER if w != "clean"]
     jobs += [(s, "working") for s in LETTERING]
     for scheme, weather in jobs:
-        rgb = lettering(paint(scheme, x, y, z), scheme, x, y, z) * (1 - seam * 0.65)[..., None]
+        rgb = lettering(paint(scheme, x, y, z, T), scheme, x, y, z, T) * (1 - seam * 0.65)[..., None]
         rough = np.full(x.shape, 0.24, np.float32)
         if weather != "clean":
             rgb, rough = grime(rgb, rough, WEATHER[weather], z, extra, 11, weather == "aged")
-        save(os.path.join(out, f"cab_{scheme}_{weather}.png"), rgb)
-        save(os.path.join(out, f"cab_{scheme}_{weather}_rough.png"), rough, "Non-Color")
+        save(os.path.join(out, f"{key}_{scheme}_{weather}.png"), rgb)
+        save(os.path.join(out, f"{key}_{scheme}_{weather}_rough.png"), rough, "Non-Color")
 
 
 # ---------------- swatch atlas: u = material, v = height above ground ----------------
@@ -418,12 +424,14 @@ def alu_textures(out, kind, w=4096, h=1024):
         save(os.path.join(out, f"punch_{kind}_{weather}.png"), c * np.where(hole, 0.12, 1.0)[..., None])
 
 
+CABOVERS = ((T, "cab"), (KC, "cabk100"))   # paint wraps round the cab
 CONVENTIONAL = ((C, "cab359"), (D, "cab379"), (K, "cabw900"))
 
 
 def generate(out):
     os.makedirs(out, exist_ok=True)
-    cab_textures(out)
+    for module, key in CABOVERS:
+        cab_textures(out, module, key)
     for module, key in CONVENTIONAL:
         conventional_textures(out, module, key)
     atlas_textures(out)
@@ -473,8 +481,7 @@ def materials(tex_dir, scheme="redwhite_sweep", weather="clean", ao=False, trail
     tw = weather if trailer == "bare" else "clean"
     out = {
         "atlas": material("R8_atlas", tex_dir, f"atlas_{trim}{tw}.png", f"atlas_{trim}{tw}_rough.png", f"atlas_{trim}metal.png", emit="atlas_emit.png", ao=ao),
-        "cab": material("R8_cab_paint", tex_dir, f"cab_{scheme}_{weather}.png", f"cab_{scheme}_{weather}_rough.png", normal="cab_normal.png", ao=ao),
-        **{k: material(f"R8_{k}_paint", tex_dir, f"{k}_{scheme}_{weather}.png", f"{k}_{scheme}_{weather}_rough.png", normal=f"{k}_normal.png", ao=ao) for _, k in CONVENTIONAL},
+        **{k: material(f"R8_{k}_paint", tex_dir, f"{k}_{scheme}_{weather}.png", f"{k}_{scheme}_{weather}_rough.png", normal=f"{k}_normal.png", ao=ao) for _, k in CABOVERS + CONVENTIONAL},
         "glass": material("R8_glass", tex_dir, color=(0.02, 0.03, 0.035), r=0.04, alpha=0.5),
     }
     for kind, tag in (("wilson", "alu_w"), ("merritt", "alu_m")):
