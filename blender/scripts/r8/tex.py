@@ -8,6 +8,7 @@ from .geo import SWATCHES, ATLAS_H
 from . import truck362 as T
 from . import truck359 as C
 from . import truck379 as D
+from . import truck389 as E
 from . import truckw900 as K
 from . import trucksl as S
 from . import truckflb as FB
@@ -429,7 +430,7 @@ def alu_textures(out, kind, w=4096, h=1024):
 
 
 CABOVERS = ((T, "cab"), (KC, "cabk100"), (FB, "cabflb"), (IH, "cab9670"))   # paint wraps round the cab
-CONVENTIONAL = ((C, "cab359"), (D, "cab379"), (K, "cabw900"), (S, "cabsl"))
+CONVENTIONAL = ((C, "cab359"), (D, "cab379"), (K, "cabw900"), (S, "cabsl"), (E, "cab389"))
 
 
 def generate(out):

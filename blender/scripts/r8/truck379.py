@@ -46,7 +46,7 @@ def high_sleeper(m, xb, length, lod):
         t = min(max((x0 - x) / (length * 0.80), 0), 1)
         h = ZH0 + (ZH1 - 0.03 - ZH0) * math.sin(t * math.pi / 2) - d
         w = C.HWS - d
-        half = [(w, z) for z in ([C.ZS0, 1.3, 1.6, 1.9, 2.2, 2.45, CAP] if lod < 2 else [C.ZS0, CAP])]
+        half = [(w, min(z, h - rs - 0.01)) for z in ([C.ZS0, 1.3, 1.6, 1.9, 2.2, 2.45, CAP] if lod < 2 else [C.ZS0, CAP])]
         half += [(w - rs + rs * math.cos(a), h - rs + rs * math.sin(a)) for a in [i / na * math.pi / 2 for i in range(na + 1)]]
         half += [(0.45, h + 0.02)] if lod < 3 else []
         rings.append([(x, y, z) for y, z in half] + [(x, 0.0, h + 0.03)] + [(x, -y, z) for y, z in reversed(half)])

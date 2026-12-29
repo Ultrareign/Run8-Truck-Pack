@@ -32,6 +32,9 @@ Last updated 2026-12-28.
 | International CO9670, 110 in cab | 32,672 | 13,222 | 5,484 | 912 | Pass | 87 |
 | CO9670 with roof deflector, 86 in cab | 32,058 | 13,234 | 5,524 | 988 | Pass | not scored |
 | CO9670 day cab, 68 in cab | 30,168 | 12,366 | 5,308 | 908 | Pass | not scored |
+| Peterbilt 389, 72 in high-roof sleeper | 42,304 | 16,260 | 6,728 | 1,232 | Pass | 88 |
+| 389, 58 in low-roof sleeper | 41,796 | 16,108 | 6,688 | 1,216 | Pass | not scored |
+| 389 day cab | 39,700 | 15,148 | 6,524 | 1,168 | Pass | not scored |
 | Wilson livestock, 53 ft | 44,174 | 11,514 | 4,562 | 598 | Pass | 86 |
 | Wilson, spread axle | 44,174 | 11,514 | 4,562 | 598 | Pass | not scored |
 | Merritt livestock, 53 ft, spread axle | 44,962 | 10,502 | 4,474 | 610 | Pass | 86 |
@@ -40,6 +43,16 @@ Last updated 2026-12-28.
 Scores are the builder's own judgement from renders, not an independent review. The release bar is 90,
 so **none of these is a release candidate yet.** Earlier scores (362, Wilson, Merritt) were 78, 76, 75
 and then 86, 82, 84.
+
+## Peterbilt 389 added
+
+- Three variants of the 131 in long-hood truck, ten paint schemes, five weathering levels, coupled to both trailers.
+- Sized from Peterbilt's own 2021 body builder manual. Every printed dimension checked agrees within 1%.
+- Its own fenders, lamps, bumper, air cleaners, mirrors and sleeper sizes. Cab skin, hood, frame, axles and interior come from
+  the 359, and the sleeper shape from the 379.
+- The size check caught an 11 mm error in the assumed frame height. Fixed in the model, not in the test.
+- The low-detail renders showed a fold in the skin at the sleeper's front corner. It was in the 379's high-roof sleeper too, so
+  both trucks were fixed, exported again and rechecked. The other older trucks did not change.
 
 ## International CO9670 added
 
@@ -122,28 +135,28 @@ and then 86, 82, 84.
 
 ## Convoy test
 
-One lane, 362, 359, 379, W900, K100, FLB, Super-Liner and 9670 in turn, detail level chosen by distance (40, 120 and 300 m).
+One lane, 362, 359, 379, W900, K100, FLB, Super-Liner, 9670 and 389 in turn, detail level chosen by distance (40, 120 and 300 m).
 
 | Vehicles | Triangles | If all were LOD0 | Draw calls, unbatched |
 |---:|---:|---:|---:|
-| 10 | 232,374 | 806,303 | 275 |
-| 25 | 266,644 | 2,019,627 | 568 |
-| 50 | 308,222 | 4,046,858 | 1,043 |
-| 100 | 391,404 | 8,110,184 | 1,993 |
+| 10 | 232,618 | 810,671 | 275 |
+| 25 | 267,306 | 2,040,443 | 568 |
+| 50 | 309,231 | 4,083,652 | 1,043 |
+| 100 | 393,202 | 8,160,501 | 1,993 |
 
-Textures for one livery and condition of all eight trucks and both trailers: about 945 MB uncompressed. Blender's frame time was nearly the same
+Textures for one livery and condition of all nine trucks and both trailers: about 1,046 MB uncompressed. Blender's frame time was nearly the same
 for every row, so it says nothing useful about speed. Draw calls are the cost to watch in a game.
 
 ## Phases
 
 | Phase | State |
 |---|---|
-| 1 Research and compatibility | Done as far as public sources allow; factory drawings found for the W900 only |
+| 1 Research and compatibility | Done as far as public sources allow; factory drawings found for the W900 and 389 only |
 | 2 Core asset library | Done for the parts these assets need |
 | 3 Peterbilt 362 | Third version done, below the quality bar |
 | 4 Livestock trailers | Third versions done, below the quality bar |
 | 5 Optimisation | LODs, FBX checks and convoy counts done; no Run 8 test |
-| 6 to 8 Other trucks, other trailers, packaging | Peterbilt 359 and 379, Kenworth W900 and K100, Freightliner FLB, Mack Super-Liner and International CO9670 done; the rest not started |
+| 6 to 8 Other trucks, other trailers, packaging | Peterbilt 359, 379 and 389, Kenworth W900 and K100, Freightliner FLB, Mack Super-Liner and International CO9670 done; the rest not started |
 
 The brief holds phase 6 until the first three reach 90. The owner chose to go on with the next trucks anyway.
 

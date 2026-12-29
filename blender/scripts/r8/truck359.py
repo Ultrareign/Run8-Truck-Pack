@@ -397,7 +397,7 @@ def bumper(m, lod, rise=0.09):
 
 
 # ---------------- cab fittings ----------------
-def fittings(m, xb, lod, cleaner=True):
+def fittings(m, xb, lod, cleaner=True, mirrors=True):
     hi = lod == 0
     c = 0.008 if hi else 0
     if lod < 2:
@@ -413,14 +413,15 @@ def fittings(m, xb, lod, cleaner=True):
                 m.box((xb + d, y, 2.80), (0.05, 0.05, 0.08), "chrome")
     for s in (-1, 1):
         ys, yo, x = s * 0.84, s * 1.21, xb + 1.02
-        if lod < 2:  # mirror frame, brace, spot mirror
+        if lod < 2 and mirrors:  # mirror frame, brace, spot mirror
             for z in (2.60, 1.99):
                 m.tube([(xb + 1.02, ys * 0.98, z), (x, yo, z)], 0.013, 6 if hi else 4)
             m.tube([(x, yo, 1.99), (x, yo, 2.60)], 0.011, 6 if hi else 4)
             m.tube([(x, yo * 0.99, 2.58), (xb + 0.98, ys, 2.03)], 0.010, 5 if hi else 3)
             m.box((x - 0.022, yo, 2.31), (0.010, 0.15, 0.40), "lens")
             m.cyl((x - 0.02, yo, 1.93), (x + 0.03, yo, 1.93), 0.085, 14 if hi else 8, "chrome", r1=0.045)
-        m.box((x + 0.01, yo, 2.31), (0.05, 0.18, 0.43), "chrome", 0.018 if hi else 0)
+        if mirrors:
+            m.box((x + 0.01, yo, 2.31), (0.05, 0.18, 0.43), "chrome", 0.018 if hi else 0)
         if lod < 2:
             hw = 0.92 - 0.085 * 0.40
             m.box((xb + 0.40, s * (hw + 0.012), 1.45), (0.08, 0.03, 0.13), "chrome", c)                       # latch
