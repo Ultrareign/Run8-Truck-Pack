@@ -535,7 +535,7 @@ def chassis(m, lines, st, lod):
         m.add(v, f, "alu")
         m.box((rears[0] + 0.50, s * 0.54, 0.86), (0.06, 0.24, 0.05), "frame")
         P.marker(m, (end, s * 0.43, 0.9), lod, "red", "-x")
-        if lod < 2:
+        if lod < 2 and st.get("tank_steps", True):
             for z in (0.40, 0.76):
                 m.box((t0, s * 1.165, z), (0.34, 0.09, 0.03), "alu", 0.006 if hi else 0)
         if hi:

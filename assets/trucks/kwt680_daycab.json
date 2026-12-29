@@ -1,0 +1,39 @@
+{
+  "name": "kwt680_daycab",
+  "category": "trucks",
+  "units": "metres",
+  "forward": "-Y in Blender; FBX is Y-up",
+  "origin": "ground, directly below the coupling point",
+  "lods": {
+    "0": 33646,
+    "1": 13770,
+    "2": 5612,
+    "3": 1146
+  },
+  "size_m": {
+    "width": 3.046,
+    "length": 7.851,
+    "height": 3.7
+  },
+  "info": {
+    "fifth_wheel_x": -6.1127,
+    "coupling_z": 1.2446,
+    "wheelbase_m": 5.08,
+    "cab_back_x": -3.16484,
+    "frame_end_x": -7.7927,
+    "axles_x": [
+      -1.2827,
+      -5.7027,
+      -7.0227
+    ],
+    "tandem": true,
+    "cab": "day",
+    "bbc_m": 3.165,
+    "sleeper_m": 0.0,
+    "air_socket": [
+      -3.21984,
+      0,
+      1.62
+    ]
+  }
+}

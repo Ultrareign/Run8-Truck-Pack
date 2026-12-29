@@ -1,0 +1,122 @@
+{
+ "frame_underside_above_ground": {
+  "model_in": 29.69,
+  "reference_in": 29.69,
+  "error": -0.0002
+ },
+ "bumper_to_back_of_cab": {
+  "model_in": 124.93,
+  "reference_in": 124.6,
+  "error": 0.0026
+ },
+ "bumper_to_steer_axle": {
+  "model_in": 50.83,
+  "reference_in": 50.5,
+  "error": 0.0065
+ },
+ "steer_axle_to_back_of_cab": {
+  "model_in": 74.1,
+  "reference_in": 74.1,
+  "error": -0.0
+ },
+ "steer_axle_to_end_of_side_fairing": {
+  "model_in": 90.78,
+  "reference_in": 90.6,
+  "error": 0.0019
+ },
+ "width_over_mirrors": {
+  "model_in": 119.94,
+  "reference_in": 119.7,
+  "error": 0.002
+ },
+ "cab_width_at_rear": {
+  "model_in": 82.05,
+  "reference_in": 82.7,
+  "error": -0.0079
+ },
+ "cab_roof_above_frame": {
+  "model_in": 83.73,
+  "reference_in": 83.8,
+  "error": -0.0008
+ },
+ "scaled_hood_top_at_grille": {
+  "model_in": 36.7,
+  "reference_in": 37.0,
+  "error": -0.0082
+ },
+ "scaled_hood_top_at_axle": {
+  "model_in": 49.71,
+  "reference_in": 49.8,
+  "error": -0.0019
+ },
+ "scaled_fender_top_above_frame": {
+  "model_in": 26.98,
+  "reference_in": 27.0,
+  "error": -0.0006
+ },
+ "high_back_of_sleeper": {
+  "model_in": 190.43,
+  "reference_in": 190.1,
+  "error": 0.0017
+ },
+ "high_end_of_extenders": {
+  "model_in": 208.67,
+  "reference_in": 208.5,
+  "error": 0.0008
+ },
+ "high_end_of_side_fairing": {
+  "model_in": 159.0,
+  "reference_in": 159.0,
+  "error": -0.0
+ },
+ "high_roof_above_frame": {
+  "model_in": 125.69,
+  "reference_in": 125.9,
+  "error": -0.0017
+ },
+ "high_sleeper_width": {
+  "model_in": 95.01,
+  "reference_in": 94.7,
+  "error": 0.0033
+ },
+ "high_width_over_extenders": {
+  "model_in": 98.34,
+  "reference_in": 99.0,
+  "error": -0.0067
+ },
+ "high_top_of_trailing_edge": {
+  "model_in": 127.85,
+  "reference_in": 127.5,
+  "error": 0.0027
+ },
+ "mid_back_of_sleeper": {
+  "model_in": 190.43,
+  "reference_in": 190.1,
+  "error": 0.0017
+ },
+ "mid_end_of_extenders": {
+  "model_in": 208.67,
+  "reference_in": 208.5,
+  "error": 0.0008
+ },
+ "mid_end_of_side_fairing": {
+  "model_in": 159.0,
+  "reference_in": 159.0,
+  "error": -0.0
+ },
+ "mid_roof_above_frame": {
+  "model_in": 104.02,
+  "reference_in": 104.0,
+  "error": 0.0002
+ },
+ "mid_sleeper_width": {
+  "model_in": 95.01,
+  "reference_in": 94.7,
+  "error": 0.0033
+ },
+ "mid_width_over_extenders": {
+  "model_in": 98.34,
+  "reference_in": 99.0,
+  "error": -0.0067
+ }
+}

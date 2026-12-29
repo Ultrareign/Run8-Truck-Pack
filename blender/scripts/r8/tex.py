@@ -15,6 +15,7 @@ from . import trucksl as S
 from . import truckflb as FB
 from . import truck9670 as IH
 from . import truckk100 as KC
+from . import truckt680 as KT
 from . import trailer as TR
 
 DIRT = np.array([0.40, 0.33, 0.25], np.float32)
@@ -431,7 +432,7 @@ def alu_textures(out, kind, w=4096, h=1024):
 
 
 CABOVERS = ((T, "cab"), (KC, "cabk100"), (FB, "cabflb"), (IH, "cab9670"))   # paint wraps round the cab
-CONVENTIONAL = ((C, "cab359"), (D, "cab379"), (K, "cabw900"), (S, "cabsl"), (E, "cab389"), (G, "cab579"))
+CONVENTIONAL = ((C, "cab359"), (D, "cab379"), (K, "cabw900"), (S, "cabsl"), (E, "cab389"), (G, "cab579"), (KT, "cabt680"))
 
 
 def generate(out):

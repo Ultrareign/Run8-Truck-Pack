@@ -38,6 +38,9 @@ Last updated 2026-12-28.
 | Peterbilt 579, 72 in high-roof sleeper | 33,472 | 14,530 | 5,834 | 1,198 | Pass | 88 |
 | 579, 80 in high-roof sleeper | 33,564 | 14,558 | 5,838 | 1,198 | Pass | not scored |
 | 579 day cab | 32,008 | 13,152 | 5,608 | 1,030 | Pass | not scored |
+| Kenworth T680, 76 in high-roof sleeper | 33,614 | 14,672 | 5,380 | 1,040 | Pass | 88 |
+| T680, 76 in mid-roof sleeper | 33,946 | 14,868 | 5,380 | 1,040 | Pass | not scored |
+| T680 day cab | 33,646 | 13,770 | 5,612 | 1,146 | Pass | not scored |
 | Wilson livestock, 53 ft | 44,174 | 11,514 | 4,562 | 598 | Pass | 86 |
 | Wilson, spread axle | 44,174 | 11,514 | 4,562 | 598 | Pass | not scored |
 | Merritt livestock, 53 ft, spread axle | 44,962 | 10,502 | 4,474 | 610 | Pass | 86 |
@@ -46,6 +49,15 @@ Last updated 2026-12-28.
 Scores are the builder's own judgement from renders, not an independent review. The release bar is 90,
 so **none of these is a release candidate yet.** Earlier scores (362, Wilson, Merritt) were 78, 76, 75
 and then 86, 82, 84.
+
+## Kenworth T680 added
+
+- Three variants of the 2021 "Next Gen" body, ten paint schemes, five weathering levels, coupled to both trailers.
+- Sized from Kenworth's January 2022 body builder manual. Every printed dimension checked agrees within 1%.
+- Its own hood, grille, fenders, lamps, bumper, vents, mirrors, one-piece roofs, sleeper, extenders and side fairings. The cab skin
+  follows the 579, which uses the same PACCAR cab. Frame, axles and interior come from the 359.
+- The checks caught a trailer only 4 cm behind the extenders (wheelbase lengthened to 248 in), extenders 4 in too narrow, a licence
+  plate ahead of the bumper and a few zero-area triangles. All fixed.
 
 ## Peterbilt 579 added
 
@@ -148,34 +160,34 @@ and then 86, 82, 84.
 
 ## Convoy test
 
-One lane, 362, 359, 379, W900, K100, FLB, Super-Liner, 9670, 389 and 579 in turn, detail level chosen by distance (40, 120 and 300 m).
+One lane, 362, 359, 379, W900, K100, FLB, Super-Liner, 9670, 389, 579 and T680 in turn, detail level chosen by distance (40, 120 and 300 m).
 
 | Vehicles | Triangles | If all were LOD0 | Draw calls, unbatched |
 |---:|---:|---:|---:|
 | 10 | 232,814 | 813,023 | 275 |
-| 25 | 266,713 | 2,034,389 | 568 |
-| 50 | 309,178 | 4,065,115 | 1,043 |
-| 100 | 393,808 | 8,130,230 | 1,993 |
+| 25 | 266,304 | 2,025,496 | 568 |
+| 50 | 308,484 | 4,049,599 | 1,043 |
+| 100 | 392,868 | 8,096,533 | 1,993 |
 
-Textures for one livery and condition of all ten trucks and both trailers: about 1,146 MB uncompressed. Blender's frame time was nearly the same
+Textures for one livery and condition of all eleven trucks and both trailers: about 1,247 MB uncompressed. Blender's frame time was nearly the same
 for every row, so it says nothing useful about speed. Draw calls are the cost to watch in a game.
 
 ## Phases
 
 | Phase | State |
 |---|---|
-| 1 Research and compatibility | Done as far as public sources allow; factory drawings found for the W900, 389 and 579 only |
+| 1 Research and compatibility | Done as far as public sources allow; factory drawings found for the W900, 389, 579 and T680 only |
 | 2 Core asset library | Done for the parts these assets need |
 | 3 Peterbilt 362 | Third version done, below the quality bar |
 | 4 Livestock trailers | Third versions done, below the quality bar |
 | 5 Optimisation | LODs, FBX checks and convoy counts done; no Run 8 test |
-| 6 to 8 Other trucks, other trailers, packaging | Peterbilt 359, 379, 389 and 579, Kenworth W900 and K100, Freightliner FLB, Mack Super-Liner and International CO9670 done; the rest not started |
+| 6 to 8 Other trucks, other trailers, packaging | Peterbilt 359, 379, 389 and 579, Kenworth W900, K100 and T680, Freightliner FLB, Mack Super-Liner and International CO9670 done; the rest not started |
 
 The brief holds phase 6 until the first three reach 90. The owner chose to go on with the next trucks anyway.
 
 ## What still keeps them under 90
 
-- No in-game test. Only the W900, 389 and 579 have factory measurements. The 359 has museum measurements for overall size only.
+- No in-game test. Only the W900, 389, 579 and T680 have factory measurements. The 359 has museum measurements for overall size only.
 - The cabover day cabs still sit below some target triangle ranges: the 362 pair, the K100 and the FLB at LOD0, and the single-axle one at LOD1 and LOD2.
 - LOD3 is plain, most visibly in the truck's wheels.
 - Truck proportions are tested against two drawings. Trailer proportions were compared with photos by eye.

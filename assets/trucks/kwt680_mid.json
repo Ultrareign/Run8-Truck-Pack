@@ -1,0 +1,39 @@
+{
+  "name": "kwt680_mid",
+  "category": "trucks",
+  "units": "metres",
+  "forward": "-Y in Blender; FBX is Y-up",
+  "origin": "ground, directly below the coupling point",
+  "lods": {
+    "0": 33946,
+    "1": 14868,
+    "2": 5380,
+    "3": 1040
+  },
+  "size_m": {
+    "width": 3.046,
+    "length": 9.07,
+    "height": 3.401
+  },
+  "info": {
+    "fifth_wheel_x": -7.3319,
+    "coupling_z": 1.2446,
+    "wheelbase_m": 6.2992,
+    "cab_back_x": -4.82854,
+    "frame_end_x": -9.011899999999999,
+    "axles_x": [
+      -1.2827,
+      -6.9219,
+      -8.2419
+    ],
+    "tandem": true,
+    "cab": "sleeper",
+    "bbc_m": 3.165,
+    "sleeper_m": 1.664,
+    "air_socket": [
+      -4.88354,
+      0,
+      1.62
+    ]
+  }
+}
