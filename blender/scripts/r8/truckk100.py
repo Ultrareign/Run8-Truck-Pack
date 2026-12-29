@@ -5,6 +5,7 @@ drawings, scaled by the cab width that a licence plate gives in a straight-on ph
 Frame, axles, bumper section and interior are shared with the 362.
 """
 import math
+import sys
 from .geo import Mesh
 from . import parts as P
 from . import truck362 as T
@@ -21,6 +22,10 @@ ARCH_C, ARCH_R = (T.FRONT_AXLE_X, P.TIRE_R), 0.575
 DOOR_X, DOOR_Z, DOOR_WIN = (-1.12, -0.32), (1.29, 2.74), (-1.06, -0.38)
 BAGGAGE = (-1.86, -1.24, 1.32, 1.88)
 SHELL = (0.81, 1.80, 1.89, 0.45)                # grille shell: bottom, shoulder, crown, half width
+# read by the shared cabover functions below, which take the truck module as K
+MAT, GLASS_ARC, SEAL_BARS, SEAL_Y = "cabk100", (75, 70, 50, 0), (0.96, HW - RF), HW - 0.004
+LEVELS = ([1.18, 1.32, 1.5, 1.7, 1.88, ZBELT, ZW0, 2.3, 2.5, ZW1, ZSH, 2.83, 2.86, 2.88, ZROOF], [ZBELT, ZW0, ZW1, 2.85, ZROOF])
+BROW = [(2.875, 0.00), (2.845, 0.055), (2.79, 0.11), (2.725, 0.155), (2.70, 0.160), (2.70, 0.135), (2.735, 0.02)]
 STYLES = {  # back of cab, wheelbase, tank centre, exhaust sides and height
     "standard": dict(back=-110 * IN, wb=204 * IN, tank=-2.52, stacks=(-1, 1), top=3.80, high=True),
     "flat": dict(back=-90 * IN, wb=184 * IN, tank=-2.42, stacks=(-1,), top=3.45, high=False),
@@ -54,31 +59,31 @@ def cab_outline(lod):
 outline_s = T.outline_s
 
 
-def cut_outline(lod, back):
+def cut_outline(lod, back, K):
     """Outline for a shorter cab plus texture lengths borrowed from the long one, so one livery fits all.
     What is cut away collapses into a 5 mm seam ahead of the rear corner."""
-    ref = cab_outline(lod)
+    ref = K.cab_outline(lod)
     s = outline_s(ref)
-    if abs(back - CAB_BACK) < 1e-6:
+    if abs(back - K.CAB_BACK) < 1e-6:
         return ref, s
-    cut, shift, pts, us = back + RB + 0.005, back - CAB_BACK, [], []
+    cut, shift, pts, us = back + K.RB + 0.005, back - K.CAB_BACK, [], []
 
     def at(sign):
         for (a, b), (sa, sb) in zip(zip(ref, ref[1:]), zip(s, s[1:])):
-            if a[1] * sign > HW - 1e-6 and b[1] * sign > HW - 1e-6 and min(a[0], b[0]) <= cut <= max(a[0], b[0]):
+            if a[1] * sign > K.HW - 1e-6 and b[1] * sign > K.HW - 1e-6 and min(a[0], b[0]) <= cut <= max(a[0], b[0]):
                 return sa + (sb - sa) * (cut - a[0]) / (b[0] - a[0])
     done = set()
     for (x, y), u in zip(ref, s):
-        corner = x <= CAB_BACK + RB + 1e-6
+        corner = x <= K.CAB_BACK + K.RB + 1e-6
         if not corner and x <= cut:
             continue
         if y > 0 and not corner and 1 not in done:
             done.add(1)
-            pts.append((cut, HW))
+            pts.append((cut, K.HW))
             us.append(at(1))
         if y < 0 and corner and -1 not in done:
             done.add(-1)
-            pts.append((cut, -HW))
+            pts.append((cut, -K.HW))
             us.append(at(-1))
         pts.append((x + shift if corner else x, y))
         us.append(u)
@@ -125,56 +130,56 @@ def plain_uv(p):
     return (0.004 + 0.012 * (p[1] + HW) / (2 * HW), 0.98 + 0.012 * (min(-p[0], 3.2) / 3.2))
 
 
-def cab_shell(m, lod, back):
-    ref = cab_outline(lod)
+def cab_shell(m, lod, back, K):
+    ref = K.cab_outline(lod)
     total = outline_s(ref)[-1]
-    outline, s = cut_outline(lod, back)
+    outline, s = cut_outline(lod, back, K)
     n = len(outline) - 1
-    zs = [1.18, 1.32, 1.5, 1.7, 1.88, ZBELT, ZW0, 2.3, 2.5, ZW1, ZSH, 2.83, 2.86, 2.88, ZROOF] if lod < 2 else [ZBELT, ZW0, ZW1, 2.85, ZROOF]
-    arc_end = HW - RF + RF * math.sin(math.radians([75, 70, 50, 0][lod]))
+    zs = K.LEVELS[lod > 1]
+    arc_end = K.HW - K.RF + K.RF * math.sin(math.radians(K.GLASS_ARC[lod]))
     verts, faces, uvs = [], [], []
     for k in range(len(zs)):
         for i in range(n):
             pts = []
             for ci, ck in ((i + 1, k - 1), (i, k - 1), (i, k), (i + 1, k)):
                 p = outline[ci]
-                z = zs[ck] if ck >= 0 else (lower_edge(p[0]) if abs(p[1]) > HW - RF - 1e-6 else (ZSILL if p[0] < -0.5 else Z0))
-                pts.append((cab_point(p, z, back), ci))
+                z = zs[ck] if ck >= 0 else (K.lower_edge(p[0]) if abs(p[1]) > K.HW - K.RF - 1e-6 else (K.ZSILL if p[0] < -0.5 else K.Z0))
+                pts.append((K.cab_point(p, z, back), ci))
             quad = [p[0] for p in pts]
-            if k and is_glass(outline[i], outline[i + 1], zs[k - 1], zs[k], arc_end):
-                side = abs(outline[i][1]) > HW - 1e-6 and abs(outline[i + 1][1]) > HW - 1e-6
+            if k and K.is_glass(outline[i], outline[i + 1], zs[k - 1], zs[k], arc_end):
+                side = abs(outline[i][1]) > K.HW - 1e-6 and abs(outline[i + 1][1]) > K.HW - 1e-6
                 sy = 1 if outline[i][1] > 0 else -1
                 quad = [(x, y - sy * 0.020, z) if side else (x - 0.014, y * 0.994, z) for x, y, z in quad]
                 m.add(quad, [[0, 1, 2, 3]], "black", mat="glass" if lod < 2 else None,
                       uvs=[[(1, 0), (0, 0), (0, 1), (1, 1)]] if lod < 2 else None, closed=False)
                 continue
-            strip = s[i + 1] - s[i] > 0.3 and abs(outline[i][0] - outline[i + 1][0]) < 0.02 and abs(outline[i][1]) > HW - 0.01
+            strip = s[i + 1] - s[i] > 0.3 and abs(outline[i][0] - outline[i + 1][0]) < 0.02 and abs(outline[i][1]) > K.HW - 0.01
             u0 = s[i] if outline[i][0] > outline[i + 1][0] else s[i + 1]    # the seam keeps the colour beside it
             o = len(verts)
             verts += quad
             faces.append([o, o + 1, o + 2, o + 3])
-            uvs.append([uv_at((u0 if strip else s[ci]) / total, p[2]) for p, ci in pts])
-    m.add(verts, faces, mat="cabk100", uvs=uvs, closed=False)
-    roof = [cab_point(p, ZROOF, back) for p in outline[:-1]][::-1]
-    m.add(roof, [list(range(n))], mat="cabk100", closed=False, uvs=[[plain_uv(p) for p in roof]])
-    m.add([cab_point(p, ZSILL + 0.06, back) for p in outline[:-1]], [list(range(n))], "black", closed=False)
+            uvs.append([K.uv_at((u0 if strip else s[ci]) / total, p[2]) for p, ci in pts])
+    m.add(verts, faces, mat=K.MAT, uvs=uvs, closed=False)
+    roof = [K.cab_point(p, K.ZROOF, back) for p in outline[:-1]][::-1]
+    m.add(roof, [list(range(n))], mat=K.MAT, closed=False, uvs=[[K.plain_uv(p) for p in roof]])
+    m.add([K.cab_point(p, K.ZSILL + 0.06, back) for p in outline[:-1]], [list(range(n))], "black", closed=False)
     return outline
 
 
-def brow(m, outline, lod, back):
+def brow(m, outline, lod, back, K):
     """Roof brow: part of the cab on a K100, it curls forward and down over the windshield."""
     row = [p for p in outline if p[0] > -0.42]
-    prof = [(2.875, 0.00), (2.845, 0.055), (2.79, 0.11), (2.725, 0.155), (2.70, 0.160), (2.70, 0.135), (2.735, 0.02)]
+    prof = K.BROW
     if lod >= 2:
         prof = [prof[i] for i in (0, 3, 5, 6)]
     rings = []
     for z, out in prof:
         ring = []
         for p in row:
-            q = cab_point(p, z, back)
+            q = K.cab_point(p, z, back)
             f = min(max((p[0] + 0.42) / 0.30, 0), 1)
             edge = 0.006 + 0.022 * f * min(out / 0.1, 1)
-            ring.append((q[0] + out * f, q[1] * (1 + edge / HW), q[2] + (1 - f) * 0.02))
+            ring.append((q[0] + out * f, q[1] * (1 + edge / K.HW), q[2] + (1 - f) * 0.02))
         rings.append(ring)
     k = len(row)
     v = [p for r in rings for p in r]
@@ -183,7 +188,7 @@ def brow(m, outline, lod, back):
     nz = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
     if nz < 0:
         f = [q[::-1] for q in f]
-    m.add(v, f, mat="cabk100", uvs=[[plain_uv(v[i]) for i in q] for q in f], closed=False)
+    m.add(v, f, mat=K.MAT, uvs=[[K.plain_uv(v[i]) for i in q] for q in f], closed=False)
 
 
 def aerodyne(m, lod, back):
@@ -249,19 +254,19 @@ def aerodyne(m, lod, back):
             m.tube(v + v[:1], 0.012, 5 if lod == 0 else 3, "black")
 
 
-def window_seals(m, outline, back):
-    lift = lambda p, z: cab_point(p, z, back)
+def window_seals(m, outline, back, K):
+    lift = lambda p, z: K.cab_point(p, z, back)
     for s in (1, -1):
-        row = [p for p in outline if p[0] > -0.35 and 0.03 - 1e-6 <= p[1] * s and abs(p[1]) < HW - 0.004]
+        row = [p for p in outline if p[0] > -0.35 and 0.03 - 1e-6 <= p[1] * s and abs(p[1]) < K.SEAL_Y]
         row.sort(key=lambda p: p[1] * s)
-        lo, hi = [lift(p, ZW0) for p in row], [lift(p, ZW1) for p in row]
+        lo, hi = [lift(p, K.ZW0) for p in row], [lift(p, K.ZW1) for p in row]
         m.tube(lo + hi[::-1] + [lo[0]], 0.017, 5, "black")
-        for y in (0.96, HW - RF):                                                   # corner glass division
+        for y in K.SEAL_BARS:                                                   # corner glass division
             p = min(row, key=lambda q: abs(q[1] * s - y))
-            m.tube([lift(p, ZW0), lift(p, ZW1)], 0.012, 4, "black")
-        a, b, y = *DOOR_WIN, s * HW
-        m.tube([lift((x, y), z) for x, z in ((a, ZW0), (b, ZW0), (b, ZW1), (a, ZW1), (a, ZW0))], 0.017, 5, "black")
-        m.tube([lift((b - 0.19, y), ZW0), (b - 0.20, y, ZW1)], 0.011, 4, "chrome")   # vent window bar
+            m.tube([lift(p, K.ZW0), lift(p, K.ZW1)], 0.012, 4, "black")
+        a, b, y = *K.DOOR_WIN, s * K.HW
+        m.tube([lift((x, y), z) for x, z in ((a, K.ZW0), (b, K.ZW0), (b, K.ZW1), (a, K.ZW1), (a, K.ZW0))], 0.017, 5, "black")
+        m.tube([lift((b - 0.19, y), K.ZW0), (b - 0.20, y, K.ZW1)], 0.011, 4, "chrome")   # vent window bar
 
 
 def shell_line(half, shoulder, crown, bottom, n):
@@ -379,11 +384,11 @@ def doors_and_sides(m, lod, back, high):
         m.tube([(-0.44, y, 2.765), (-0.46, y + s * 0.06, 2.775), (-1.10, y + s * 0.06, 2.775), (-1.12, y, 2.765)], 0.017, 6 if hi else 4)
 
 
-def shared(m, build, dz, dx=0.0):
+def shared(m, build, dz, dx=0.0, hw=HW):
     """Reuse a 362 part, narrowed to this cab and shifted by dx and dz."""
     t = Mesh("tmp")
     build(t)
-    k, o = HW / T.HW, len(m.v)
+    k, o = hw / T.HW, len(m.v)
     for p in t.v:
         q = p.copy()
         q.x, q.y, q.z = q.x + dx, q.y * k, q.z + dz
@@ -439,11 +444,12 @@ def intake(m, lod, back):
 def build(lod=0, style="standard"):
     st = STYLES[style]
     back, day, high = st["back"], style == "daycab", st["high"]
+    K = sys.modules[__name__]
     body, chas, lines, wheels = Mesh("cab_body"), Mesh("chassis"), Mesh("air_lines"), []
-    outline = cab_shell(body, lod, back)
+    outline = cab_shell(body, lod, back, K)
     if lod == 0:
-        window_seals(body, outline, back)
-    brow(body, outline, lod, back)
+        window_seals(body, outline, back, K)
+    brow(body, outline, lod, back, K)
     if high:
         aerodyne(body, lod, back)
     front_fascia(body, lod)

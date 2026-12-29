@@ -441,11 +441,11 @@ def airline(m, a, b, sag, lod=0):
         m.tube(smooth(pts, 3), 0.014, 5, sw)
 
 
-def chassis(m, lines, lod, wb, tandem, day, back=None, stacks=(-1, 1), stack_top=3.72, cleaners=True, tank_x=-2.52):
-    """Frame, axles, tanks and exhaust. The K100 passes its own cab back, stack sides and tank position."""
+def chassis(m, lines, lod, wb, tandem, day, back=None, stacks=(-1, 1), stack_top=3.72, cleaners=True, tank_x=-2.52, axle_x=FRONT_AXLE_X, box_x=-1.56):
+    """Frame, axles, tanks and exhaust. The other cabovers pass their own cab back, stacks, tank, axle and battery box."""
     hi = lod == 0
     back = back or (DAY_BACK if day else CAB_BACK)
-    rear_c = FRONT_AXLE_X - wb
+    rear_c = axle_x - wb
     rears = [rear_c + 0.66, rear_c - 0.66] if tandem else [rear_c]
     end = rears[-1] - 0.85
     fw_x = rear_c + (0.25 if tandem else 0.3)
@@ -458,10 +458,10 @@ def chassis(m, lines, lod, wb, tandem, day, back=None, stacks=(-1, 1), stack_top
         if s in stacks:
             m.cyl((sx, s * 1.05, 1.45), (sx, s * 1.05, 2.60), 0.095, n, "chrome")   # muffler shield
             m.cyl((sx, s * 1.05, 2.60), (sx, s * 1.05, stack_top), 0.064, n, "chrome")
-        m.box((-1.56, s * 0.94, 0.62), (0.44, 0.50, 0.54), "alu", 0.03 if hi else 0)  # battery box and step
+        m.box((box_x, s * 0.94, 0.62), (0.44, 0.50, 0.54), "alu", 0.03 if hi else 0)  # battery box and step
     if lod == 3:
         return rears, fw_x
-    P.axle_beam(m, FRONT_AXLE_X, lod)
+    P.axle_beam(m, axle_x, lod)
     for x in rears:
         P.axle_beam(m, x, lod, drive=True)
     P.fifth_wheel(m, fw_x, COUPLING_Z, lod)
@@ -475,21 +475,21 @@ def chassis(m, lines, lod, wb, tandem, day, back=None, stacks=(-1, 1), stack_top
             m.cyl((back - 0.2, s * 0.62, 2.62), (back - 0.2, s * 0.62, 2.72), 0.10, n, "black", r1=0.13)
         if lod < 2:
             for z, w in ((0.36, 0.42), (0.90, 0.44)):  # battery-box treads
-                m.box((-1.56, s * 1.215, z), (w, 0.09, 0.035), "alu", 0.008 if hi else 0)
+                m.box((box_x, s * 1.215, z), (w, 0.09, 0.035), "alu", 0.008 if hi else 0)
             for z in (0.40, 0.78):  # tank steps
                 m.box((tank_x + 0.47, s * 1.205, z), (0.36, 0.11, 0.035), "alu", 0.008 if hi else 0)
         P.marker(m, (end, s * 0.43, 0.9), lod, "red", "-x")
         if hi:
             for i, l in enumerate((1.02, 0.86, 0.62)):  # steer leaf springs
-                m.box((FRONT_AXLE_X - 0.04, s * 0.43, 0.66 - i * 0.022), (l, 0.09, 0.018), "frame")
+                m.box((axle_x - 0.04, s * 0.43, 0.66 - i * 0.022), (l, 0.09, 0.018), "frame")
             for i in range(12 if s in stacks else 0):  # heat-shield slots
                 m.box((sx, y + s * 0.093, 1.54 + i * 0.09), (0.08, 0.008, 0.028), "black")
             for z in (1.55, 2.5) if s in stacks else ():
                 m.box((sx + 0.1, y - s * 0.02, z), (0.2, 0.04, 0.05), "frame")
                 m.cyl((sx, y, z - 0.02), (sx, y, z + 0.02), 0.100, 16, "steel")
-            for x in (-1.68, -1.44):  # battery-box latches and lid line
+            for x in (box_x - 0.12, box_x + 0.12):  # battery-box latches and lid line
                 m.box((x, s * 1.195, 0.74), (0.04, 0.02, 0.08), "chrome", 0.006)
-            m.box((-1.56, s * 1.192, 0.80), (0.42, 0.008, 0.012), "black")
+            m.box((box_x, s * 1.192, 0.80), (0.42, 0.008, 0.012), "black")
             for i in range(3):  # tail lamps
                 P.marker(m, (end + 0.02, s * (0.62 + i * 0.12), 0.9), 0, "red", "-x")
             m.box((end + 0.03, s * 0.74, 0.9), (0.03, 0.42, 0.13), "frame", 0.006)

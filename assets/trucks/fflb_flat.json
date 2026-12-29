@@ -1,0 +1,38 @@
+{
+  "name": "fflb_flat",
+  "category": "trucks",
+  "units": "metres",
+  "forward": "-Y in Blender; FBX is Y-up",
+  "origin": "ground, directly below the coupling point",
+  "lods": {
+    "0": 30332,
+    "1": 13050,
+    "2": 5503,
+    "3": 1023
+  },
+  "size_m": {
+    "width": 3.053,
+    "length": 6.895,
+    "height": 3.65
+  },
+  "info": {
+    "fifth_wheel_x": -5.063199999999999,
+    "coupling_z": 1.2446,
+    "wheelbase_m": 4.013,
+    "cab_back_x": -2.1844,
+    "frame_end_x": -6.823199999999999,
+    "axles_x": [
+      -1.3,
+      -4.653199999999999,
+      -5.973199999999999
+    ],
+    "tandem": true,
+    "roof": "flat",
+    "cab": "sleeper",
+    "air_socket": [
+      -2.2144,
+      0,
+      1.62
+    ]
+  }
+}

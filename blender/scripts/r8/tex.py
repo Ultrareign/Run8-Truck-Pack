@@ -9,6 +9,7 @@ from . import truck362 as T
 from . import truck359 as C
 from . import truck379 as D
 from . import truckw900 as K
+from . import truckflb as FB
 from . import truckk100 as KC
 from . import trailer as TR
 
@@ -424,7 +425,7 @@ def alu_textures(out, kind, w=4096, h=1024):
         save(os.path.join(out, f"punch_{kind}_{weather}.png"), c * np.where(hole, 0.12, 1.0)[..., None])
 
 
-CABOVERS = ((T, "cab"), (KC, "cabk100"))   # paint wraps round the cab
+CABOVERS = ((T, "cab"), (KC, "cabk100"), (FB, "cabflb"))   # paint wraps round the cab
 CONVENTIONAL = ((C, "cab359"), (D, "cab379"), (K, "cabw900"))
 
 

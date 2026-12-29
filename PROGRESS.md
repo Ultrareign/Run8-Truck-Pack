@@ -23,6 +23,9 @@ Last updated 2026-12-28.
 | Kenworth K100E Aerodyne, 110 in cab | 31,317 | 12,757 | 5,399 | 1,007 | Pass | 87 |
 | K100E flat roof, 90 in cab | 30,377 | 12,733 | 5,227 | 987 | Pass | not scored |
 | K100E day cab, 50 in cab | 29,103 | 12,265 | 5,203 | 963 | Pass, 3% under target | not scored |
+| Freightliner FLB raised roof, 104 in cab | 31,474 | 13,580 | 5,685 | 1,089 | Pass | 87 |
+| FLB flat roof, 86 in cab | 30,332 | 13,050 | 5,503 | 1,023 | Pass | not scored |
+| FLB day cab, 75 in cab | 29,384 | 12,610 | 5,503 | 1,023 | Pass, 2% under target | not scored |
 | Wilson livestock, 53 ft | 44,174 | 11,514 | 4,562 | 598 | Pass | 86 |
 | Wilson, spread axle | 44,174 | 11,514 | 4,562 | 598 | Pass | not scored |
 | Merritt livestock, 53 ft, spread axle | 44,962 | 10,502 | 4,474 | 610 | Pass | 86 |
@@ -31,6 +34,15 @@ Last updated 2026-12-28.
 Scores are the builder's own judgement from renders, not an independent review. The release bar is 90,
 so **none of these is a release candidate yet.** Earlier scores (362, Wilson, Merritt) were 78, 76, 75
 and then 86, 82, 84.
+
+## Freightliner FLB added
+
+- Three variants with the set-back front axle, ten paint schemes, five weathering levels, coupled to both trailers.
+- Its own cab, brow, raised roof, grille, bumper, doors and lamps. Frame, axles, mirrors and interior are shared with the
+  362, and the cab-skin code with the K100. The geometry of both was compared before and after and did not change.
+- The checks caught the raised roof with its faces pointing inward, which the renders did not show. Fixed and rerun.
+- No factory dimension was found. Proportions agree with one third-party drawing within 5%, and the overall size rests on
+  a licence plate in one photo.
 
 ## Kenworth K100 added
 
@@ -84,16 +96,16 @@ and then 86, 82, 84.
 
 ## Convoy test
 
-One lane, 362, 359, 379, W900 and K100 in turn, detail level chosen by distance (40, 120 and 300 m).
+One lane, 362, 359, 379, W900, K100 and FLB in turn, detail level chosen by distance (40, 120 and 300 m).
 
 | Vehicles | Triangles | If all were LOD0 | Draw calls, unbatched |
 |---:|---:|---:|---:|
-| 10 | 233,320 | 817,474 | 275 |
-| 25 | 266,931 | 2,043,291 | 568 |
-| 50 | 308,532 | 4,087,370 | 1,043 |
-| 100 | 391,722 | 8,174,740 | 1,993 |
+| 10 | 233,606 | 817,631 | 275 |
+| 25 | 266,830 | 2,014,410 | 568 |
+| 50 | 308,592 | 4,036,424 | 1,043 |
+| 100 | 392,142 | 8,089,316 | 1,993 |
 
-Textures for one livery and condition of all five trucks and both trailers: about 710 MB uncompressed. Blender's frame time was nearly the same
+Textures for one livery and condition of all six trucks and both trailers: about 777 MB uncompressed. Blender's frame time was nearly the same
 for every row, so it says nothing useful about speed. Draw calls are the cost to watch in a game.
 
 ## Phases
@@ -105,14 +117,14 @@ for every row, so it says nothing useful about speed. Draw calls are the cost to
 | 3 Peterbilt 362 | Third version done, below the quality bar |
 | 4 Livestock trailers | Third versions done, below the quality bar |
 | 5 Optimisation | LODs, FBX checks and convoy counts done; no Run 8 test |
-| 6 to 8 Other trucks, other trailers, packaging | Peterbilt 359 and 379 and Kenworth W900 and K100 done; the rest not started |
+| 6 to 8 Other trucks, other trailers, packaging | Peterbilt 359 and 379 and Kenworth W900 and K100 and Freightliner FLB done; the rest not started |
 
 The brief holds phase 6 until the first three reach 90. The owner chose to go on with the next trucks anyway.
 
 ## What still keeps them under 90
 
 - No in-game test. Only the W900 has factory measurements. The 359 has museum measurements for overall size only.
-- The cabover day cabs still sit below some target triangle ranges: the 362 pair and the K100 at LOD0, and the single-axle one at LOD1 and LOD2.
+- The cabover day cabs still sit below some target triangle ranges: the 362 pair, the K100 and the FLB at LOD0, and the single-axle one at LOD1 and LOD2.
 - LOD3 is plain, most visibly in the truck's wheels.
 - Truck proportions are tested against two drawings. Trailer proportions were compared with photos by eye.
 - Painted trailers exist as `clean` only; bare trailers have all five conditions.

@@ -14,7 +14,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 from mathutils.bvhtree import BVHTree  # noqa: E402
-from r8 import geo, tex, truck359, truck362, truck379, truckk100, truckw900, trailer  # noqa: E402
+from r8 import geo, tex, truck359, truck362, truck379, truckflb, truckk100, truckw900, trailer  # noqa: E402
 
 TEX = os.path.join(ROOT, "textures", "materials")
 ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
@@ -28,17 +28,19 @@ def wanted(key):
 COMBOS = (("pete362", "wilson53"), ("pete362", "merritt53"), ("pete359", "wilson53"), ("pete359_exhd", "merritt53"),
           ("pete379", "merritt53"), ("pete379_short", "wilson53"),
           ("kw900", "wilson53"), ("kw900_short", "merritt53"),
-          ("kwk100", "wilson53"), ("kwk100_flat", "merritt53"))
+          ("kwk100", "wilson53"), ("kwk100_flat", "merritt53"),
+          ("fflb", "wilson53"), ("fflb_flat", "merritt53"))
 ASSETS = {
     "pete362": ("trucks", lambda lod: truck362.build(lod)),
     "pete359": ("trucks", lambda lod: truck359.build(lod)),
     "pete379": ("trucks", lambda lod: truck379.build(lod)),
     "kw900": ("trucks", lambda lod: truckw900.build(lod)),
     "kwk100": ("trucks", lambda lod: truckk100.build(lod)),
+    "fflb": ("trucks", lambda lod: truckflb.build(lod)),
     "wilson53": ("trailers", lambda lod: trailer.build("wilson", lod)),
     "merritt53": ("trailers", lambda lod: trailer.build("merritt", lod)),
 }
-PAINTED = {"359": "pete359", "379": "pete379", "w900": "kw900", "k100": "kwk100"}   # livery sheets besides the 362
+PAINTED = {"359": "pete359", "379": "pete379", "w900": "kw900", "k100": "kwk100", "flb": "fflb"}   # livery sheets besides the 362
 VARIANTS = {
     "pete359_exhd": ("trucks", lambda lod: truck359.build(lod, "exhd")),
     "pete359_daycab": ("trucks", lambda lod: truck359.build(lod, "daycab")),
@@ -48,6 +50,8 @@ VARIANTS = {
     "kw900_daycab": ("trucks", lambda lod: truckw900.build(lod, "daycab")),
     "kwk100_flat": ("trucks", lambda lod: truckk100.build(lod, "flat")),
     "kwk100_daycab": ("trucks", lambda lod: truckk100.build(lod, "daycab")),
+    "fflb_flat": ("trucks", lambda lod: truckflb.build(lod, "flat")),
+    "fflb_daycab": ("trucks", lambda lod: truckflb.build(lod, "daycab")),
     "pete362_flattop": ("trucks", lambda lod: truck362.build(lod, roof="flat")),
     "pete362_long": ("trucks", lambda lod: truck362.build(lod, wheelbase="long")),
     "pete362_short_single": ("trucks", lambda lod: truck362.build(lod, wheelbase="short", tandem=False, day=True)),
@@ -261,7 +265,7 @@ def shoot(root, path, view, ground, res=(1400, 900)):
 def preview():
     out = os.path.join(ROOT, "renders", "preview")
     for name in filter(wanted, (*ASSETS, "pete362_daycab", "pete359_exhd", "pete359_daycab", "pete379_short", "pete379_daycab",
-                                 "kw900_short", "kw900_daycab", "kwk100_flat", "kwk100_daycab")):
+                                 "kw900_short", "kw900_daycab", "kwk100_flat", "kwk100_daycab", "fflb_flat", "fflb_daycab")):
         mats = reset(ao=True)
         ground = studio(32)
         root, _ = make(name, 0, mats)
