@@ -31,18 +31,18 @@ NAME = (-0.46, 2.58, 0.60, 0.11)       # company name on the sleeper: c, z, widt
 RIVETS = ((1.80, 1.30, 3.0), (1.17, -1.7, 1.2), (2.02, -0.05, 1.25), (2.655, -1.7, 1.2))   # rows: z, from c, to c
 
 
-def paint_uv(c, y_side, z, v_hi=V_HI):
-    u = (C_MAX - c) if y_side > 0 else (c - C_MIN)
+def paint_uv(c, y_side, z, v_hi=V_HI, span=(C_MIN, C_MAX)):
+    u = (span[1] - c) if y_side > 0 else (c - span[0])
     v = min(max((z - V_LO) / (v_hi - V_LO), 0.003), 0.997)
-    return (min(max(u / (C_MAX - C_MIN), 0.001), 0.999), v / 2 + (0.5 if y_side > 0 else 0))
+    return (min(max(u / (span[1] - span[0]), 0.001), 0.999), v / 2 + (0.5 if y_side > 0 else 0))
 
 
 class Body(Mesh):
     """Mesh with a painted-skin helper; xb is the back of the cab."""
 
-    def __init__(self, name, xb, paint="cab359", v_hi=V_HI):
+    def __init__(self, name, xb, paint="cab359", v_hi=V_HI, span=(C_MIN, C_MAX)):
         super().__init__(name)
-        self.xb, self.paint, self.v_hi = xb, paint, v_hi
+        self.xb, self.paint, self.v_hi, self.span = xb, paint, v_hi, span
 
     def skin(self, quads, ref, mat=None):
         """Painted faces turned away from ref(centre), a point inside the body."""
@@ -63,7 +63,7 @@ class Body(Mesh):
             faces.append(list(range(len(verts), len(verts) + n)))
             verts += q
             if mat == self.paint:
-                uvs.append([paint_uv(p[0] - self.xb, c[1], p[2], self.v_hi) for p in q])
+                uvs.append([paint_uv(p[0] - self.xb, c[1], p[2], self.v_hi, self.span) for p in q])
             else:
                 uvs.append([(2.5 / 17, 0.2)] * n)
         if faces:
@@ -492,16 +492,22 @@ def chassis(m, lines, st, lod):
     n = [22, 14, 8, 5][lod]
     sx, sy = xb + st.get("stack_c", 0.165), 1.045
     t0 = xb - st.get("tank_gap", 0.03) - st["tank"] / 2
-    step_c, step_l = st.get("step", (0.64, 0.70))     # centre ahead of the back of the cab, length
+    step_c, step_l = st.get("step", (0.64, 0.70)) or (0, 0)     # centre ahead of the back of the cab, length
+    stacks = st.get("stacks", (-1, 1))
     for s in (-1, 1):
         P.fuel_tank(m, t0, s, lod, st["tank"], 0.31, 0.68, 0.86)
-        m.cyl((sx, s * sy, 1.11), (sx, s * sy, 2.40), 0.118, n, "chrome")
-        if st.get("turnout") and lod < 3:  # tip bent rearward
+        if s in stacks:
+            m.cyl((sx, s * sy, 1.11), (sx, s * sy, 2.40), 0.118, n, "chrome")
+        if s not in stacks:
+            pass
+        elif st.get("turnout") and lod < 3:  # tip bent rearward
             m.cyl((sx, s * sy, 2.40), (sx, s * sy, top - 0.34), 0.064, n, "chrome")
             tip = [(sx, s * sy, top - 0.36), (sx - 0.01, s * sy, top - 0.22), (sx - 0.07, s * sy, top - 0.09), (sx - 0.18, s * sy, top - 0.045)]
             m.tube(smooth(tip, [4, 2, 1][lod]), 0.0645, n, "chrome")
         else:
             m.cyl((sx, s * sy, 2.40), (sx, s * sy, top), 0.064, n, "chrome")
+        if not step_l:
+            continue
         m.box((xb + step_c, s * 0.86, 0.63), (step_l, 0.46, 0.42), "alu", 0.012 if hi else 0)   # battery / tool box step
         if lod < 3:
             m.box((xb + step_c, s * 1.12, 0.43), (step_l, 0.12, 0.03), "alu", 0.006 if hi else 0)
@@ -514,7 +520,8 @@ def chassis(m, lines, st, lod):
     for s in (-1, 1):
         y = s * sy
         P.mudflap(m, end + 0.06, s * 0.93, lod)
-        m.tube(smooth([(sx + 0.42, s * 0.45, 0.98), (sx + 0.22, s * 0.70, 0.95), (sx + 0.02, s * 0.98, 0.93), (sx, y, 1.12)], 5 if hi else 2), 0.062, 14 if hi else 7, "chrome")
+        if s in stacks:
+            m.tube(smooth([(sx + 0.42, s * 0.45, 0.98), (sx + 0.22, s * 0.70, 0.95), (sx + 0.02, s * 0.98, 0.93), (sx, y, 1.12)], 5 if hi else 2), 0.062, 14 if hi else 7, "chrome")
         # quarter fender ahead of the drive wheels
         k = 8 if hi else 3
         arc = [math.radians(100 + 62 * i / k) for i in range(k + 1)]
@@ -536,13 +543,13 @@ def chassis(m, lines, st, lod):
                 rib = xb + step_c - step_l / 2 + 0.07 + i * 0.08
                 m.box((rib, s * 0.86, 0.843), (0.022, 0.43, 0.008), "steel")
                 m.box((rib, s * 1.12, 0.448), (0.022, 0.10, 0.008), "steel")
-            for col in range(6):  # perforated heat shield
+            for col in range(6 if s in stacks else 0):  # perforated heat shield
                 a = math.radians(-62 + col * 25) if s > 0 else math.radians(180 + 62 - col * 25)
                 a += math.radians(90 if s > 0 else 90)
                 px, py = sx + 0.119 * math.cos(a), y + s * 0.119 * abs(math.sin(a))
                 for i in range(17):
                     m.cyl((px, py, 1.19 + i * 0.07), (px, py, 1.225 + i * 0.07), 0.006, 4, "black")
-            for z in (1.16, 2.35):
+            for z in (1.16, 2.35) if s in stacks else ():
                 m.cyl((sx, y, z - 0.018), (sx, y, z + 0.018), 0.122, 22, "steel")
                 m.box((sx, s * 0.93, z), (0.05, 0.16, 0.04), "frame")
             for i, l in enumerate((1.02, 0.86, 0.62)):  # steer leaf springs

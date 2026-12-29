@@ -1,0 +1,39 @@
+{
+  "name": "pete579_daycab",
+  "category": "trucks",
+  "units": "metres",
+  "forward": "-Y in Blender; FBX is Y-up",
+  "origin": "ground, directly below the coupling point",
+  "lods": {
+    "0": 32008,
+    "1": 13152,
+    "2": 5608,
+    "3": 1030
+  },
+  "size_m": {
+    "width": 3.063,
+    "length": 7.583,
+    "height": 3.7
+  },
+  "info": {
+    "fifth_wheel_x": -5.84346,
+    "coupling_z": 1.2446,
+    "wheelbase_m": 4.826,
+    "cab_back_x": -3.1496,
+    "frame_end_x": -7.52346,
+    "axles_x": [
+      -1.2674600000000003,
+      -5.43346,
+      -6.7534600000000005
+    ],
+    "tandem": true,
+    "cab": "day",
+    "bbc_m": 3.15,
+    "sleeper_m": 0.0,
+    "air_socket": [
+      -3.2046,
+      0,
+      1.62
+    ]
+  }
+}

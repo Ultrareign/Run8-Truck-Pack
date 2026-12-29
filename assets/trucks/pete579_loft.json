@@ -1,0 +1,39 @@
+{
+  "name": "pete579_loft",
+  "category": "trucks",
+  "units": "metres",
+  "forward": "-Y in Blender; FBX is Y-up",
+  "origin": "ground, directly below the coupling point",
+  "lods": {
+    "0": 33564,
+    "1": 14558,
+    "2": 5838,
+    "3": 1198
+  },
+  "size_m": {
+    "width": 3.063,
+    "length": 9.057,
+    "height": 3.454
+  },
+  "info": {
+    "fifth_wheel_x": -7.316660000000001,
+    "coupling_z": 1.2446,
+    "wheelbase_m": 6.2992,
+    "cab_back_x": -4.97332,
+    "frame_end_x": -8.99666,
+    "axles_x": [
+      -1.2674600000000003,
+      -6.9066600000000005,
+      -8.22666
+    ],
+    "tandem": true,
+    "cab": "sleeper",
+    "bbc_m": 3.15,
+    "sleeper_m": 1.778,
+    "air_socket": [
+      -5.02832,
+      0,
+      1.62
+    ]
+  }
+}

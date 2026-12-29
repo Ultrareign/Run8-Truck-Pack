@@ -7,8 +7,9 @@ Merritt-style livestock trailers. First versions of the Peterbilt 359
 and 379 and the Kenworth W900 (two hood lengths and a day cab each), and of the Kenworth K100
 cabover (Aerodyne, flat roof and day cab) and Freightliner FLB cabover (raised roof, flat roof and day cab),
 of the Mack Super-Liner (flat-top sleeper, raised-roof sleeper and day cab), of the International CO9670
-cabover (110 in sleeper, 86 in sleeper with roof deflector, and day cab), and of the Peterbilt 389
-(72 in high-roof sleeper, 58 in low-roof sleeper and day cab).
+cabover (110 in sleeper, 86 in sleeper with roof deflector, and day cab), of the Peterbilt 389
+(72 in high-roof sleeper, 58 in low-roof sleeper and day cab), and of the Peterbilt 579
+(72 in and 80 in high-roof sleepers and day cab).
 Not tested in Run 8; see [compatibility findings](research/run8-compatibility/findings.md).
 Progress and known gaps are in [PROGRESS.md](PROGRESS.md).
 
@@ -37,6 +38,7 @@ Swap the colour and roughness images on the material; the geometry does not chan
 - Super-Liner cab: `cabsl_<scheme>_<condition>.png` and `cabsl_<scheme>_<condition>_rough.png`
 - 9670 cab: `cab9670_<scheme>_<condition>.png` and `cab9670_<scheme>_<condition>_rough.png`
 - 389 cab: `cab389_<scheme>_<condition>.png` and `cab389_<scheme>_<condition>_rough.png`
+- 579 cab: `cab579_<scheme>_<condition>.png` and `cab579_<scheme>_<condition>_rough.png`
 - Trailer nose: `nose_<make>_<paint>_<condition>.png`, plus matching `_rough` and `nose_<make>_<paint>_metal.png`
 - Trailer trim: `atlas_trim_<paint>_clean.png`, plus `_rough` and `atlas_trim_<paint>_metal.png`
 - Trailer paints: `bare`, `white`, `red`, `blue`, `co_windrow`, `co_kestrel`, `co_ochre` (`bare` trim is the plain atlas)
@@ -64,14 +66,15 @@ blender -b --factory-startup -P tests/proportionsflb.py
 blender -b --factory-startup -P tests/proportionssl.py
 blender -b --factory-startup -P tests/proportions9670.py
 blender -b --factory-startup -P tests/proportions389.py
+blender -b --factory-startup -P tests/proportions579.py
 blender -b --factory-startup -P tests/performance.py
 blender -b --factory-startup -P tools/catalog.py
 ```
 
-Add `only=pete362` (or `wilson53`, `merritt53`, `combos`, `rigs`, `paint`, `paint359`, `paint379`, `paintw900`, `paintk100`, `paintflb`, `paintsl`, `paint9670`, `paint389`, `trailerpaint`, `lods`) to `render`, or an asset name
+Add `only=pete362` (or `wilson53`, `merritt53`, `combos`, `rigs`, `paint`, `paint359`, `paint379`, `paintw900`, `paintk100`, `paintflb`, `paintsl`, `paint9670`, `paint389`, `paint579`, `trailerpaint`, `lods`) to `render`, or an asset name
 or `combos` to `export`, to do part of it. `combos_<truck>` and `lods_<truck>` limit those two to one truck.
 Truck options are the `wheelbase`, `tandem`, `roof` and `day` arguments of `truck362.build`,
-and the entries in `STYLES` in `truck359.py`, `truck379.py`, `truckw900.py`, `truckk100.py`, `truckflb.py`, `trucksl.py`, `truck9670.py` and `truck389.py`. `textures only=cab`, `cab359`, `cab379`, `cabw900`, `cabk100`, `cabflb`, `cabsl`, `cab9670` or `cab389`
+and the entries in `STYLES` in `truck359.py`, `truck379.py`, `truckw900.py`, `truckk100.py`, `truckflb.py`, `trucksl.py`, `truck9670.py`, `truck389.py` and `truck579.py`. `textures only=cab`, `cab359`, `cab379`, `cabw900`, `cabk100`, `cabflb`, `cabsl`, `cab9670`, `cab389` or `cab579`
 rebuilds just that truck's paint. The `trucks` and `combos` checks can be split: see the top of `tests/validate.py`.
 
 ## Conventions
